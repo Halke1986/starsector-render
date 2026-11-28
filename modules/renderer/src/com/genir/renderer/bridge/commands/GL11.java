@@ -12,9 +12,11 @@ import com.genir.renderer.bridge.pool.BufferPool;
 import com.genir.renderer.bridge.pool.BufferPool.ByteBufferSnapshot;
 import com.genir.renderer.bridge.pool.BufferPool.FloatBufferSnapshot;
 import com.genir.renderer.bridge.pool.BufferPool.IntBufferSnapshot;
+import com.genir.renderer.bridge.pool.BufferPool2;
 import org.lwjgl.opengl.ATIMeminfo;
 import org.lwjgl.opengl.NVXGpuMemoryInfo;
 
+import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
@@ -1049,11 +1051,11 @@ public class GL11 {
         context.exec.execute(new glTexImage1D(target, level, internalformat, width, border, format, type, snapshot));
     }
 
-    public static void glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, ByteBuffer pixels) {
-        record glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, ByteBufferSnapshot pixels) implements GLCommand {
+    public static void glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, Buffer pixels) {
+        record glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, BufferPool2.BufferSnapshot pixels) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL11.glTexImage2D(target, level, internalformat, width, height, border, format, type, pixels.buffer);
+                org.lwjgl.opengl.GL11.glTexImage2D(target, level, internalformat, width, height, border, format, type, pixels.buffer());
                 pixels.release();
             }
         }
@@ -1063,25 +1065,7 @@ public class GL11 {
         context.textureTracker.updateTextureData(texture, level, internalformat, width, height);
         context.textureManager.textureModified(texture);
 
-        final ByteBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(pixels);
-        context.exec.execute(new glTexImage2D(target, level, internalformat, width, height, border, format, type, snapshot));
-    }
-
-    public static void glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, FloatBuffer pixels) {
-        record glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, FloatBufferSnapshot pixels) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL11.glTexImage2D(target, level, internalformat, width, height, border, format, type, pixels.buffer);
-                pixels.release();
-            }
-        }
-
-        final Context context = ContextManager.getThreadContext();
-        int texture = context.attribTracker.getBoundTexture(target);
-        context.textureTracker.updateTextureData(texture, level, internalformat, width, height);
-        context.textureManager.textureModified(texture);
-
-        final FloatBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(pixels);
+        final BufferPool2.BufferSnapshot snapshot = BufferPool2.bufferPool2.snapshot(pixels);
         context.exec.execute(new glTexImage2D(target, level, internalformat, width, height, border, format, type, snapshot));
     }
 

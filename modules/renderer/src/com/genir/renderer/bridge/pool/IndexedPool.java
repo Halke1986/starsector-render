@@ -9,7 +9,7 @@ public class IndexedPool {
         }
     }
 
-    public Object get(int size) {
+    protected Object get(int size) {
         Object obj = pools[poolIdx(size)].get();
         if (obj != null) {
             return obj;
