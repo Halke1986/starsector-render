@@ -1,34 +1,23 @@
 package com.genir.renderer.bridge.pool;
 
-public class ArrayPool {
+public class ArrayPool extends IndexedPool {
     public static ArrayPool arrayPool = new ArrayPool();
 
-    private final Pool[] pools = new Pool[32];
-
     public ArrayPool() {
-        for (int i = 0; i < pools.length; i++) {
-            pools[i] = new Pool();
-        }
+        super(float[].class);
     }
 
-    private int poolIdx(int x) {
-        if (x <= 0) {
-            return 0;
-        }
-
-        return 32 - Integer.numberOfLeadingZeros(x - 1);
-    }
-
+    @Override
     public float[] get(int size) {
-        Object arr = pools[poolIdx(size)].get();
-        if (arr != null) {
-            return (float[]) arr;
-        }
-
-        return new float[1 << poolIdx(size)];
+        return (float[]) super.get(size);
     }
 
     public void put(float[] arr) {
-        pools[poolIdx(arr.length)].put(arr);
+        super.put(arr.length, arr);
+    }
+
+    @Override
+    protected Object newElem(int n2size) {
+        return new float[n2size];
     }
 }

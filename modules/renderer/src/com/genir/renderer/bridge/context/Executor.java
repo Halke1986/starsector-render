@@ -19,7 +19,7 @@ public class Executor {
     protected final Context context;
 
     private Frame currentFrame = new Frame();
-    private final Pool framePool = new Pool();
+    private final Pool framePool = new Pool(Frame.class);
 
     private Future<?> currentSwapFuture = CompletableFuture.completedFuture(null);
 

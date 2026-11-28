@@ -140,7 +140,7 @@ public class Sprite {
      */
     private Sprite$render getCommand() {
         if (spritePool == null) {
-            spritePool = new Pool();
+            spritePool = new Pool(Sprite$render.class);
         }
 
         Object pooledCommand = spritePool.get();

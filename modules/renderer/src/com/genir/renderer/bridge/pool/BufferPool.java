@@ -7,48 +7,22 @@ import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.nio.ShortBuffer;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class BufferPool {
     public static final BufferPool bufferPool = new BufferPool();
 
-    private final List<ShortBufferSnapshot>[] shortPool = new List[32];
-    private final List<IntBufferSnapshot>[] intPool = new List[32];
-    private final List<ByteBufferSnapshot>[] bytePool = new List[32];
-    private final List<FloatBufferSnapshot>[] floatPool = new List[32];
-
-    public BufferPool() {
-        for (int i = 0; i < shortPool.length; i++) shortPool[i] = new ArrayList<>();
-        for (int i = 0; i < intPool.length; i++) intPool[i] = new ArrayList<>();
-        for (int i = 0; i < bytePool.length; i++) bytePool[i] = new ArrayList<>();
-        for (int i = 0; i < floatPool.length; i++) floatPool[i] = new ArrayList<>();
-    }
-
-    private static int poolIdx(int x) {
-        if (x <= 0) {
-            return 0;
-        }
-        return 32 - Integer.numberOfLeadingZeros(x - 1);
-    }
+    private final BufferPoolBase shortPool = new BufferPoolBase(ShortBufferSnapshot.class);
+    private final BufferPoolBase intPool = new BufferPoolBase(IntBufferSnapshot.class);
+    private final BufferPoolBase bytePool = new BufferPoolBase(ByteBufferSnapshot.class);
+    private final BufferPoolBase floatPool = new BufferPoolBase(FloatBufferSnapshot.class);
 
     public FloatBufferSnapshot snapshot(FloatBuffer params) {
         if (params == null) {
             return new FloatBufferSnapshot(0);
         }
 
-        int idx = poolIdx(params.remaining());
-        FloatBufferSnapshot snapshot;
-
-        synchronized (floatPool) {
-            List<FloatBufferSnapshot> list = floatPool[idx];
-            if (list.isEmpty()) {
-                snapshot = new FloatBufferSnapshot(1 << idx);
-            } else {
-                snapshot = list.remove(list.size() - 1);
-            }
-        }
+        FloatBufferSnapshot snapshot = (FloatBufferSnapshot) floatPool.get(params.remaining());
 
         snapshot.buffer.clear();
         snapshot.buffer.put(0, params, params.position(), params.remaining());
@@ -64,17 +38,7 @@ public class BufferPool {
             return new ByteBufferSnapshot(0);
         }
 
-        int idx = poolIdx(params.remaining());
-        ByteBufferSnapshot snapshot;
-
-        synchronized (bytePool) {
-            List<ByteBufferSnapshot> list = bytePool[idx];
-            if (list.isEmpty()) {
-                snapshot = new ByteBufferSnapshot(1 << idx);
-            } else {
-                snapshot = list.remove(list.size() - 1);
-            }
-        }
+        ByteBufferSnapshot snapshot = (ByteBufferSnapshot) bytePool.get(params.remaining());
 
         snapshot.buffer.clear();
         snapshot.buffer.put(0, params, params.position(), params.remaining());
@@ -90,17 +54,7 @@ public class BufferPool {
             return new IntBufferSnapshot(0);
         }
 
-        int idx = poolIdx(params.remaining());
-        IntBufferSnapshot snapshot;
-
-        synchronized (intPool) {
-            List<IntBufferSnapshot> list = intPool[idx];
-            if (list.isEmpty()) {
-                snapshot = new IntBufferSnapshot(1 << idx);
-            } else {
-                snapshot = list.remove(list.size() - 1);
-            }
-        }
+        IntBufferSnapshot snapshot = (IntBufferSnapshot) intPool.get(params.remaining());
 
         snapshot.buffer.clear();
         snapshot.buffer.put(0, params, params.position(), params.remaining());
@@ -116,17 +70,7 @@ public class BufferPool {
             return new ShortBufferSnapshot(0);
         }
 
-        int idx = poolIdx(params.remaining());
-        ShortBufferSnapshot snapshot;
-
-        synchronized (shortPool) {
-            List<ShortBufferSnapshot> list = shortPool[idx];
-            if (list.isEmpty()) {
-                snapshot = new ShortBufferSnapshot(1 << idx);
-            } else {
-                snapshot = list.remove(list.size() - 1);
-            }
-        }
+        ShortBufferSnapshot snapshot = (ShortBufferSnapshot) shortPool.get(params.remaining());
 
         snapshot.buffer.clear();
         snapshot.buffer.put(0, params, params.position(), params.remaining());
@@ -137,9 +81,8 @@ public class BufferPool {
         return snapshot;
     }
 
-    public class FloatBufferSnapshot implements Releasable {
+    public static class FloatBufferSnapshot implements Releasable {
         public final FloatBuffer buffer;
-        private final BufferPool parent = BufferPool.this;
         final AtomicBoolean alreadyCleaned = new AtomicBoolean(false);
 
         FloatBufferSnapshot(int n2size) {
@@ -149,16 +92,13 @@ public class BufferPool {
         @Override
         public void release() {
             if (buffer != null && alreadyCleaned.compareAndSet(false, true)) {
-                synchronized (parent.floatPool) {
-                    parent.floatPool[poolIdx(buffer.capacity())].add(this);
-                }
+                BufferPool.bufferPool.floatPool.put(buffer.capacity(), this);
             }
         }
     }
 
-    public class ByteBufferSnapshot implements Releasable {
+    public static class ByteBufferSnapshot implements Releasable {
         public final ByteBuffer buffer;
-        private final BufferPool parent = BufferPool.this;
         final AtomicBoolean alreadyCleaned = new AtomicBoolean(false);
 
         ByteBufferSnapshot(int n2size) {
@@ -168,16 +108,13 @@ public class BufferPool {
         @Override
         public void release() {
             if (buffer != null && alreadyCleaned.compareAndSet(false, true)) {
-                synchronized (parent.bytePool) {
-                    parent.bytePool[poolIdx(buffer.capacity())].add(this);
-                }
+                BufferPool.bufferPool.bytePool.put(buffer.capacity(), this);
             }
         }
     }
 
-    public class IntBufferSnapshot implements Releasable {
+    public static class IntBufferSnapshot implements Releasable {
         public final IntBuffer buffer;
-        private final BufferPool parent = BufferPool.this;
         final AtomicBoolean alreadyCleaned = new AtomicBoolean(false);
 
         IntBufferSnapshot(int n2size) {
@@ -187,16 +124,13 @@ public class BufferPool {
         @Override
         public void release() {
             if (buffer != null && alreadyCleaned.compareAndSet(false, true)) {
-                synchronized (parent.intPool) {
-                    parent.intPool[poolIdx(buffer.capacity())].add(this);
-                }
+                BufferPool.bufferPool.intPool.put(buffer.capacity(), this);
             }
         }
     }
 
-    public class ShortBufferSnapshot implements Releasable {
+    public static class ShortBufferSnapshot implements Releasable {
         public final ShortBuffer buffer;
-        private final BufferPool parent = BufferPool.this;
         final AtomicBoolean alreadyCleaned = new AtomicBoolean(false);
 
         ShortBufferSnapshot(int n2size) {
@@ -206,9 +140,7 @@ public class BufferPool {
         @Override
         public void release() {
             if (buffer != null && alreadyCleaned.compareAndSet(false, true)) {
-                synchronized (parent.shortPool) {
-                    parent.shortPool[poolIdx(buffer.capacity())].add(this);
-                }
+                BufferPool.bufferPool.shortPool.put(buffer.capacity(), this);
             }
         }
     }

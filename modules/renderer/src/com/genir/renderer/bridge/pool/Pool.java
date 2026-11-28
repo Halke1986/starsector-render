@@ -1,10 +1,17 @@
 package com.genir.renderer.bridge.pool;
 
+import com.genir.renderer.debug.Assert;
+
 import java.util.Arrays;
 
 public class Pool {
-    int size = 0;
-    Object[] pool = new Object[1];
+    private int size = 0;
+    private Object[] pool = new Object[1];
+    private final Class<?> type;
+
+    public Pool(Class<?> type) {
+        this.type = type;
+    }
 
     public synchronized Object get() {
         if (size == 0) {
@@ -14,15 +21,18 @@ public class Pool {
         size--;
         Object result = pool[size];
         pool[size] = null;
+
         return result;
     }
 
-    public synchronized void put(Object arr) {
+    public synchronized void put(Object obj) {
+        Assert.invariant(obj.getClass() == type);
+
         if (size >= pool.length) {
             pool = Arrays.copyOf(pool, pool.length * 2);
         }
 
-        pool[size] = arr;
+        pool[size] = obj;
         size++;
     }
 }
