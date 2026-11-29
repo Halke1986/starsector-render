@@ -6,7 +6,6 @@ import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.interfaces.GLGetter;
 import com.genir.renderer.bridge.pool.BufferPool;
 import com.genir.renderer.bridge.pool.BufferPool.FloatBufferSnapshot;
-import com.genir.renderer.bridge.pool.BufferPool.IntBufferSnapshot;
 
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
@@ -464,16 +463,16 @@ public class GL20 {
     }
 
     public static void glDrawBuffers(IntBuffer buffers) {
-        record glDrawBuffers(IntBufferSnapshot buffers) implements GLCommand {
+        record glDrawBuffers(BufferPool.BufferSnapshot buffers) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glDrawBuffers(buffers.buffer());
+                org.lwjgl.opengl.GL20.glDrawBuffers(buffers.asIntBuffer());
                 buffers.release();
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        final IntBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(buffers);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(buffers);
         context.exec.execute(new glDrawBuffers(snapshot));
     }
 

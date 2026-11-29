@@ -5,7 +5,6 @@ import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.interfaces.GLGetter;
 import com.genir.renderer.bridge.pool.BufferPool;
-import com.genir.renderer.bridge.pool.BufferPool.IntBufferSnapshot;
 
 import java.nio.IntBuffer;
 
@@ -35,16 +34,16 @@ public class GL40 {
     }
 
     public static void glUniformSubroutinesu(int shadertype, IntBuffer indices) {
-        record glUniformSubroutinesu(int shadertype, IntBufferSnapshot indices) implements GLCommand {
+        record glUniformSubroutinesu(int shadertype, BufferPool.BufferSnapshot indices) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL40.glUniformSubroutinesu(shadertype, indices.buffer());
+                org.lwjgl.opengl.GL40.glUniformSubroutinesu(shadertype, indices.asIntBuffer());
                 indices.release();
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        final IntBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(indices);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(indices);
         context.exec.execute(new glUniformSubroutinesu(shadertype, snapshot));
     }
 

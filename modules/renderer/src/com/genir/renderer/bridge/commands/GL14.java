@@ -5,7 +5,6 @@ import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.context.array.ArraysSnapshot;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.pool.BufferPool;
-import com.genir.renderer.bridge.pool.BufferPool.IntBufferSnapshot;
 
 import java.nio.IntBuffer;
 
@@ -37,7 +36,7 @@ public class GL14 {
     }
 
     public static void glMultiDrawArrays(int mode, IntBuffer piFirst, IntBuffer piCount) {
-        record glMultiDrawArrays(int mode, IntBufferSnapshot piFirst, IntBufferSnapshot piCount, ArraysSnapshot snapshot) implements GLCommand {
+        record glMultiDrawArrays(int mode, BufferPool.BufferSnapshot piFirst, BufferPool.BufferSnapshot piCount, ArraysSnapshot snapshot) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 context.clientArrayManager.drawRecordedArrays(this::runDraw, snapshot);
@@ -48,14 +47,14 @@ public class GL14 {
             }
 
             public void runDraw() {
-                org.lwjgl.opengl.GL14.glMultiDrawArrays(mode, piFirst.buffer(), piCount.buffer());
+                org.lwjgl.opengl.GL14.glMultiDrawArrays(mode, piFirst.asIntBuffer(), piCount.asIntBuffer());
             }
         }
 
         final Context context = ContextManager.getThreadContext();
         final ArraysSnapshot snapshot = context.clientArrayManager.makeArrayPointersSnapshot();
-        final IntBufferSnapshot piFirstSnapshot = BufferPool.bufferPool.snapshot(piFirst);
-        final IntBufferSnapshot piCountSnapshot = BufferPool.bufferPool.snapshot(piCount);
+        final BufferPool.BufferSnapshot piFirstSnapshot = BufferPool.bufferPool.snapshot(piFirst);
+        final BufferPool.BufferSnapshot piCountSnapshot = BufferPool.bufferPool.snapshot(piCount);
         context.exec.execute(new glMultiDrawArrays(mode, piFirstSnapshot, piCountSnapshot, snapshot));
     }
 }

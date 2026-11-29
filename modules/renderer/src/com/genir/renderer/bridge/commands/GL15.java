@@ -5,10 +5,9 @@ import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.interfaces.GLGetter;
 import com.genir.renderer.bridge.pool.BufferPool;
-import com.genir.renderer.bridge.pool.BufferPool.FloatBufferSnapshot;
-import com.genir.renderer.bridge.pool.BufferPool.IntBufferSnapshot;
 
-import java.nio.*;
+import java.nio.Buffer;
+import java.nio.IntBuffer;
 
 public class GL15 {
     public static int glGenBuffers() {

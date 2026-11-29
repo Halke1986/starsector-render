@@ -6,7 +6,6 @@ import com.genir.renderer.bridge.context.TextureUnit;
 import com.genir.renderer.bridge.interfaces.DebugString;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.pool.BufferPool;
-import com.genir.renderer.bridge.pool.BufferPool.IntBufferSnapshot;
 
 import java.nio.Buffer;
 import java.nio.IntBuffer;
@@ -39,10 +38,10 @@ public class GL44 {
     }
 
     public static void glBindTextures(int first, int count, IntBuffer textures) {
-        record glBindTextures(int first, int count, IntBufferSnapshot textures, int[] targets) implements GLCommand, DebugString {
+        record glBindTextures(int first, int count, BufferPool.BufferSnapshot textures, int[] targets) implements GLCommand, DebugString {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL44.glBindTextures(first, count, textures.buffer());
+                org.lwjgl.opengl.GL44.glBindTextures(first, count, textures.asIntBuffer());
 
                 // Leave the buffer allocated in case the debug log requires it.
                 // GL44.glBindTextures call is infrequent enough that it should
@@ -61,7 +60,7 @@ public class GL44 {
                     builder.append("textures=null, ");
                 } else {
                     builder.append("textures=[");
-                    IntBuffer reader = textures.buffer().duplicate();
+                    IntBuffer reader = textures.asIntBuffer().duplicate();
                     for (int i = 0; i < count; i++) {
                         builder.append(reader.get());
                         if (i != count - 1) {
@@ -108,7 +107,7 @@ public class GL44 {
             }
         }
 
-        final IntBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(textures);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(textures);
         context.exec.execute(new glBindTextures(first, count, snapshot, targets));
     }
 }

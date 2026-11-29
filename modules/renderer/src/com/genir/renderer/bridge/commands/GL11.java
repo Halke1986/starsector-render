@@ -10,7 +10,6 @@ import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.interfaces.GLGetter;
 import com.genir.renderer.bridge.pool.BufferPool;
 import com.genir.renderer.bridge.pool.BufferPool.FloatBufferSnapshot;
-import com.genir.renderer.bridge.pool.BufferPool.IntBufferSnapshot;
 import org.lwjgl.opengl.ATIMeminfo;
 import org.lwjgl.opengl.NVXGpuMemoryInfo;
 
@@ -395,7 +394,7 @@ public class GL11 {
     }
 
     public static void glDrawElements(int mode, IntBuffer indices) {
-        record glDrawElements(int mode, IntBufferSnapshot indices, ArraysSnapshot snapshot) implements GLCommand {
+        record glDrawElements(int mode, BufferPool.BufferSnapshot indices, ArraysSnapshot snapshot) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 context.clientArrayManager.drawRecordedArrays(this::runDraw, snapshot);
@@ -405,12 +404,12 @@ public class GL11 {
             }
 
             public void runDraw() {
-                org.lwjgl.opengl.GL11.glDrawElements(mode, indices.buffer());
+                org.lwjgl.opengl.GL11.glDrawElements(mode, indices.asIntBuffer());
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        final IntBufferSnapshot indicesSnapshot = BufferPool.bufferPool.snapshot(indices);
+        final BufferPool.BufferSnapshot indicesSnapshot = BufferPool.bufferPool.snapshot(indices);
         final ArraysSnapshot snapshot = context.clientArrayManager.makeArrayPointersSnapshot();
         context.exec.execute(new glDrawElements(mode, indicesSnapshot, snapshot));
     }

@@ -72,9 +72,9 @@ public class BufferPool extends IndexedPool {
 //        return new ShortBufferSnapshot(snapshot((Buffer) pointer));
 //    }
 
-    public IntBufferSnapshot snapshot(IntBuffer pointer) {
-        return new IntBufferSnapshot(snapshot((Buffer) pointer));
-    }
+//    public IntBufferSnapshot snapshot(IntBuffer pointer) {
+//        return new IntBufferSnapshot(snapshot((Buffer) pointer));
+//    }
 
     public FloatBufferSnapshot snapshot(FloatBuffer pointer) {
         return new FloatBufferSnapshot(snapshot((Buffer) pointer));
@@ -132,10 +132,10 @@ public class BufferPool extends IndexedPool {
             return byteView;
         }
 
-//        public ByteBuffer asByteBuffer() {
-//            return byteView;
-//        }
-//
+        public IntBuffer asIntBuffer() {
+            return intView;
+        }
+
 //        public ByteBuffer asByteBuffer() {
 //            return byteView;
 //        }
@@ -187,18 +187,18 @@ public class BufferPool extends IndexedPool {
 //        }
 //    }
 
-    public class IntBufferSnapshot extends BufferSnapshotView {
-        IntBufferSnapshot(BufferSnapshot snapshot) {
-            super(snapshot);
-            if (snapshot.intView != null) {
-                snapshot.intView.limit(snapshot.buffer.remaining() / Integer.BYTES);
-            }
-        }
-
-        public IntBuffer buffer() {
-            return snapshot.intView;
-        }
-    }
+//    public class IntBufferSnapshot extends BufferSnapshotView {
+//        IntBufferSnapshot(BufferSnapshot snapshot) {
+//            super(snapshot);
+//            if (snapshot.intView != null) {
+//                snapshot.intView.limit(snapshot.buffer.remaining() / Integer.BYTES);
+//            }
+//        }
+//
+//        public IntBuffer buffer() {
+//            return snapshot.intView;
+//        }
+//    }
 
     public class FloatBufferSnapshot extends BufferSnapshotView {
         FloatBufferSnapshot(BufferSnapshot snapshot) {
