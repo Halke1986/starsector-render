@@ -36,7 +36,7 @@ public final class GL15 {
     }
 
     public static void glBufferData(int target, DoubleBuffer data, int usage) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL15.glBufferData(int, DoubleBuffer, int)");
+        com.genir.renderer.bridge.commands.GL15.glBufferData(target, data, usage);
     }
 
     public static void glBufferData(int target, FloatBuffer data, int usage) {
@@ -56,7 +56,7 @@ public final class GL15 {
     }
 
     public static void glBufferSubData(int target, long offset, DoubleBuffer data) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL15.glBufferSubData(int, long, DoubleBuffer)");
+        com.genir.renderer.bridge.commands.GL15.glBufferSubData(target, offset, data);
     }
 
     public static void glBufferSubData(int target, long offset, FloatBuffer data) {

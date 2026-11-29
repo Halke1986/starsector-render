@@ -8,12 +8,8 @@ import com.genir.renderer.bridge.pool.BufferPool;
 import com.genir.renderer.bridge.pool.BufferPool.ByteBufferSnapshot;
 import com.genir.renderer.bridge.pool.BufferPool.FloatBufferSnapshot;
 import com.genir.renderer.bridge.pool.BufferPool.IntBufferSnapshot;
-import com.genir.renderer.bridge.pool.BufferPool.ShortBufferSnapshot;
 
-import java.nio.ByteBuffer;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
-import java.nio.ShortBuffer;
+import java.nio.*;
 
 public class GL15 {
     public static int glGenBuffers() {
@@ -76,8 +72,8 @@ public class GL15 {
         context.exec.execute(new glBufferData(target, data_size, usage));
     }
 
-    public static void glBufferData(int target, FloatBuffer data, int usage) {
-        record glBufferData(int target, FloatBufferSnapshot data, int usage) implements GLCommand {
+    public static void glBufferData(int target, Buffer data, int usage) {
+        record glBufferData(int target, BufferPool.BufferSnapshot data, int usage) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 org.lwjgl.opengl.GL15.glBufferData(target, data.buffer(), usage);
@@ -86,54 +82,12 @@ public class GL15 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        final FloatBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
         context.exec.execute(new glBufferData(target, snapshot, usage));
     }
 
-    public static void glBufferData(int target, ByteBuffer data, int usage) {
-        record glBufferData(int target, ByteBufferSnapshot data, int usage) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferData(target, data.buffer(), usage);
-                data.release();
-            }
-        }
-
-        final Context context = ContextManager.getThreadContext();
-        final ByteBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
-        context.exec.execute(new glBufferData(target, snapshot, usage));
-    }
-
-    public static void glBufferData(int target, ShortBuffer data, int usage) {
-        record glBufferData(int target, ShortBufferSnapshot data, int usage) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferData(target, data.buffer(), usage);
-                data.release();
-            }
-        }
-
-        final Context context = ContextManager.getThreadContext();
-        final ShortBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
-        context.exec.execute(new glBufferData(target, snapshot, usage));
-    }
-
-    public static void glBufferData(int target, IntBuffer data, int usage) {
-        record glBufferData(int target, IntBufferSnapshot data, int usage) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferData(target, data.buffer(), usage);
-                data.release();
-            }
-        }
-
-        final Context context = ContextManager.getThreadContext();
-        final IntBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
-        context.exec.execute(new glBufferData(target, snapshot, usage));
-    }
-
-    public static void glBufferSubData(int target, long offset, FloatBuffer data) {
-        record glBufferSubData(int target, long offset, FloatBufferSnapshot data) implements GLCommand {
+    public static void glBufferSubData(int target, long offset, Buffer data) {
+        record glBufferSubData(int target, long offset, BufferPool.BufferSnapshot data) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data.buffer());
@@ -142,49 +96,7 @@ public class GL15 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        final FloatBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
-        context.exec.execute(new glBufferSubData(target, offset, snapshot));
-    }
-
-    public static void glBufferSubData(int target, long offset, ShortBuffer data) {
-        record glBufferSubData(int target, long offset, ShortBufferSnapshot data) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data.buffer());
-                data.release();
-            }
-        }
-
-        final Context context = ContextManager.getThreadContext();
-        final ShortBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
-        context.exec.execute(new glBufferSubData(target, offset, snapshot));
-    }
-
-    public static void glBufferSubData(int target, long offset, IntBuffer data) {
-        record glBufferSubData(int target, long offset, IntBufferSnapshot data) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data.buffer());
-                data.release();
-            }
-        }
-
-        final Context context = ContextManager.getThreadContext();
-        final IntBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
-        context.exec.execute(new glBufferSubData(target, offset, snapshot));
-    }
-
-    public static void glBufferSubData(int target, long offset, ByteBuffer data) {
-        record glBufferSubData(int target, long offset, ByteBufferSnapshot data) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data.buffer());
-                data.release();
-            }
-        }
-
-        final Context context = ContextManager.getThreadContext();
-        final ByteBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
         context.exec.execute(new glBufferSubData(target, offset, snapshot));
     }
 
