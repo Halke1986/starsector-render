@@ -1320,14 +1320,12 @@ public class GL11 {
             case org.lwjgl.opengl.GL15.GL_ELEMENT_ARRAY_BUFFER_BINDING:
                 return context.clientAttribTracker.glGetInteger(pname);
 
-            case org.lwjgl.opengl.GL30.GL_FRAMEBUFFER_BINDING:
-                return context.bufferTracker.getBoundFramebuffer();
+            case org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER_BINDING:
+            case org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER_BINDING:
             case org.lwjgl.opengl.GL30.GL_VERTEX_ARRAY_BINDING:
-                return context.bufferTracker.getBoundVertexArray();
             case org.lwjgl.opengl.GL31.GL_UNIFORM_BUFFER_BINDING:
-                return context.bufferTracker.getBoundUniformBuffer();
             case org.lwjgl.opengl.GL43.GL_SHADER_STORAGE_BUFFER_BINDING:
-                return context.bufferTracker.getBoundShaderStorageBuffer();
+                return context.bufferTracker.glGetInteger(pname);
 
             case NVXGpuMemoryInfo.GL_GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX:
             case NVXGpuMemoryInfo.GL_GPU_MEMORY_INFO_DEDICATED_VIDMEM_NVX:

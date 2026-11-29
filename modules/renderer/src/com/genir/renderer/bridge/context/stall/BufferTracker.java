@@ -19,7 +19,8 @@ public class BufferTracker {
     private final Set<Integer> framebuffers = ConcurrentHashMap.newKeySet();
     private final Set<Integer> renderbuffers = ConcurrentHashMap.newKeySet();
 
-    private int boundFramebuffer = 0;
+    private int boundDrawFramebuffer = 0;
+    private int boundReadFramebuffer = 0;
     private int boundVertexArray = 0;
     private int boundUniformBuffer = 0;
     private int boundShaderStorageBuffer = 0;
@@ -119,16 +120,22 @@ public class BufferTracker {
 
         switch (target) {
             case GL30.GL_DRAW_FRAMEBUFFER:
+                boundDrawFramebuffer = framebuffer;
+                break;
+
             case GL30.GL_READ_FRAMEBUFFER:
+                boundReadFramebuffer = framebuffer;
+                break;
+
             case GL30.GL_FRAMEBUFFER:
+                boundDrawFramebuffer = framebuffer;
+                boundReadFramebuffer = framebuffer;
                 break;
 
             // Unknown framebuffer type.
             default:
                 return;
         }
-
-        boundFramebuffer = framebuffer;
 
         // Unbinding a buffer.
         if (framebuffer == 0) {
@@ -226,21 +233,26 @@ public class BufferTracker {
     // Getters.
     //
 
-    public int getBoundFramebuffer() {
-        int result = boundFramebuffer;
-        assertBoundBuffer(result, GL30.GL_FRAMEBUFFER_BINDING);
-        return result;
-    }
+    public int glGetInteger(int pname) {
+        record BufferTracker$assertGetInteger(int pname, int expected) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                int actual = org.lwjgl.opengl.GL11.glGetInteger(pname);
+                Assert.glValue(expected, actual, this);
+            }
+        }
 
-    public int getBoundVertexArray() {
-        int result = boundVertexArray;
-        assertBoundBuffer(result, GL30.GL_VERTEX_ARRAY_BINDING);
-        return result;
-    }
+        int result = switch (pname) {
+            case org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER_BINDING -> boundDrawFramebuffer;
+            case org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER_BINDING -> boundReadFramebuffer;
+            case org.lwjgl.opengl.GL30.GL_VERTEX_ARRAY_BINDING -> boundVertexArray;
+            case org.lwjgl.opengl.GL31.GL_UNIFORM_BUFFER_BINDING -> boundUniformBuffer;
+            case org.lwjgl.opengl.GL43.GL_SHADER_STORAGE_BUFFER_BINDING -> boundShaderStorageBuffer;
 
-    public int getBoundUniformBuffer() {
-        int result = boundUniformBuffer;
-        assertBoundBuffer(result, GL31.GL_UNIFORM_BUFFER_BINDING);
+            default -> throw new UnsupportedOperationException("unsupported pname: " + pname);
+        };
+
+        exec.execute(new BufferTracker$assertGetInteger(pname, result));
         return result;
     }
 
@@ -250,28 +262,10 @@ public class BufferTracker {
         return result;
     }
 
-    public int getBoundShaderStorageBuffer() {
-        int result = boundShaderStorageBuffer;
-        assertBoundBuffer(result, GL43.GL_SHADER_STORAGE_BUFFER_BINDING);
-        return result;
-    }
-
     public int getBoundShaderStorageBuffer(int index) {
         int result = boundShaderStorageBufferIndexed.getOrDefault(index, 0);
         assertBoundBuffer(result, GL43.GL_SHADER_STORAGE_BUFFER_BINDING, index);
         return result;
-    }
-
-    private void assertBoundBuffer(int expected, int pname) {
-        record BufferTracker$assertBoundBuffer(int expected, int pname) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                int actual = org.lwjgl.opengl.GL11.glGetInteger(pname);
-                Assert.glValue(expected, actual, this);
-            }
-        }
-
-        exec.execute(new BufferTracker$assertBoundBuffer(expected, pname));
     }
 
     private void assertBoundBuffer(int expected, int index, int pname) {
