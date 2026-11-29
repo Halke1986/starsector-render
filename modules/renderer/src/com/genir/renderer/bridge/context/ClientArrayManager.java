@@ -223,14 +223,9 @@ public class ClientArrayManager {
 
         org.lwjgl.opengl.GL11.glEnableClientState(GL11.GL_VERTEX_ARRAY);
 
-        if (snapshot instanceof ArraySnapshotByte bytes) {
-            org.lwjgl.opengl.GL11.glVertexPointer(bytes.size, bytes.type, bytes.stride, bytes.snapshot.buffer());
-        } else if (snapshot instanceof ArraySnapshotFloat floats) {
-            org.lwjgl.opengl.GL11.glVertexPointer(floats.size, floats.stride, floats.snapshot.buffer());
-        } else if (snapshot instanceof ArraySnapshotGLBuffer) {
-            // Array data is already stored in GL buffer.
-        } else {
-            throw new UnsupportedOperationException();
+        // Restore array snapshot, unless it's stored in GL buffer.
+        if (snapshot.snapshot.buffer() != null) {
+            org.lwjgl.opengl.GL11.glVertexPointer(snapshot.size, snapshot.type, snapshot.stride, snapshot.snapshot.buffer());
         }
     }
 
@@ -242,14 +237,9 @@ public class ClientArrayManager {
 
         org.lwjgl.opengl.GL11.glEnableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
 
-        if (snapshot instanceof ArraySnapshotByte bytes) {
-            org.lwjgl.opengl.GL11.glTexCoordPointer(bytes.size, bytes.type, bytes.stride, bytes.snapshot.buffer());
-        } else if (snapshot instanceof ArraySnapshotFloat floats) {
-            org.lwjgl.opengl.GL11.glTexCoordPointer(floats.size, floats.stride, floats.snapshot.buffer());
-        } else if (snapshot instanceof ArraySnapshotGLBuffer) {
-            // Array data is already stored in GL buffer.
-        } else {
-            throw new UnsupportedOperationException();
+        // Restore array snapshot, unless it's stored in GL buffer.
+        if (snapshot.snapshot.buffer() != null) {
+            org.lwjgl.opengl.GL11.glTexCoordPointer(snapshot.size, snapshot.type, snapshot.stride, snapshot.snapshot.buffer());
         }
     }
 
@@ -263,14 +253,9 @@ public class ClientArrayManager {
 
         org.lwjgl.opengl.GL11.glEnableClientState(GL11.GL_COLOR_ARRAY);
 
-        if (snapshot instanceof ArraySnapshotByte bytes) {
-            org.lwjgl.opengl.GL11.glColorPointer(bytes.size, bytes.type, bytes.stride, bytes.snapshot.buffer());
-        } else if (snapshot instanceof ArraySnapshotFloat floats) {
-            org.lwjgl.opengl.GL11.glColorPointer(floats.size, floats.stride, floats.snapshot.buffer());
-        } else if (snapshot instanceof ArraySnapshotGLBuffer) {
-            // Array data is already stored in GL buffer.
-        } else {
-            throw new UnsupportedOperationException();
+        // Restore array snapshot, unless it's stored in GL buffer.
+        if (snapshot.snapshot.buffer() != null) {
+            org.lwjgl.opengl.GL11.glColorPointer(snapshot.size, snapshot.type, snapshot.stride, snapshot.snapshot.buffer());
         }
     }
 

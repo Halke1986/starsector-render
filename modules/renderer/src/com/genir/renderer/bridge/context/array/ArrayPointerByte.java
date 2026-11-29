@@ -13,7 +13,7 @@ public class ArrayPointerByte extends ArrayPointer {
 
     @Override
     public ArraySnapshot makeSnapshot() {
-        return new ArraySnapshotByte(this);
+        return new ArraySnapshot(this, pointer);
     }
 
 

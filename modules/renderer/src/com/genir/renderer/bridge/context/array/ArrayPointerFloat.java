@@ -13,7 +13,7 @@ public class ArrayPointerFloat extends ArrayPointer {
 
     @Override
     public ArraySnapshot makeSnapshot() {
-        return new ArraySnapshotFloat(this);
+        return new ArraySnapshot(this, pointer);
     }
 
     public int getCapacity() {

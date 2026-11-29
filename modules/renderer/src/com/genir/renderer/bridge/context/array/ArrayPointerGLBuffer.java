@@ -11,7 +11,7 @@ public class ArrayPointerGLBuffer extends ArrayPointer {
 
     @Override
     public ArraySnapshot makeSnapshot() {
-        return new ArraySnapshotGLBuffer(this);
+        return new ArraySnapshot(this, null);
     }
 
     public int getCapacity() {
