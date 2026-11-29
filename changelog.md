@@ -1,4 +1,7 @@
+v1.0.5
+
 - Added compatibility with Starsector Marines. Incompatibility reported by Dokuro.
+- Updated the Fast Rendering Java agent to address a startup crash with 远行星号 0.98a-RC8 中文汉化版（优化测试版）. Compatibility is still unconfirmed. Issue reported by f25h-233.
 
 v1.0.4rc2
 
