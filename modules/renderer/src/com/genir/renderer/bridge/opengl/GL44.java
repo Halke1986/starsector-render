@@ -10,7 +10,7 @@ public final class GL44 {
     }
 
     public static void glBufferStorage(int target, DoubleBuffer data, int flags) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL44.glBufferStorage(int, DoubleBuffer, int)");
+        com.genir.renderer.bridge.commands.GL44.glBufferStorage(target, data, flags);
     }
 
     public static void glBufferStorage(int target, FloatBuffer data, int flags) {
@@ -18,15 +18,15 @@ public final class GL44 {
     }
 
     public static void glBufferStorage(int target, IntBuffer data, int flags) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL44.glBufferStorage(int, IntBuffer, int)");
+        com.genir.renderer.bridge.commands.GL44.glBufferStorage(target, data, flags);
     }
 
     public static void glBufferStorage(int target, ShortBuffer data, int flags) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL44.glBufferStorage(int, ShortBuffer, int)");
+        com.genir.renderer.bridge.commands.GL44.glBufferStorage(target, data, flags);
     }
 
     public static void glBufferStorage(int target, LongBuffer data, int flags) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL44.glBufferStorage(int, LongBuffer, int)");
+        com.genir.renderer.bridge.commands.GL44.glBufferStorage(target, data, flags);
     }
 
     public static void glBufferStorage(int target, long size, int flags) {

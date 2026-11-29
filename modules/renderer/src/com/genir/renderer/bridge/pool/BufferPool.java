@@ -23,27 +23,38 @@ public class BufferPool extends IndexedPool {
         if (pointer instanceof ByteBuffer bytes) {
             size = bytes.remaining() * Byte.BYTES;
             snapshot = get(size);
-            snapshot.byteView.clear().put(0, bytes, bytes.position(), bytes.remaining());
+            ByteBuffer view = snapshot.byteView.limit(bytes.remaining());
+            view.put(0, bytes, bytes.position(), bytes.remaining());
 
         } else if (pointer instanceof ShortBuffer shorts) {
             size = shorts.remaining() * Short.BYTES;
             snapshot = get(size);
-            snapshot.shortView.clear().put(0, shorts, shorts.position(), shorts.remaining());
+            ShortBuffer view = snapshot.shortView.limit(shorts.remaining());
+            view.put(0, shorts, shorts.position(), shorts.remaining());
 
         } else if (pointer instanceof IntBuffer ints) {
             size = ints.remaining() * Integer.BYTES;
             snapshot = get(size);
-            snapshot.intView.clear().put(0, ints, ints.position(), ints.remaining());
+            IntBuffer view = snapshot.intView.limit(ints.remaining());
+            view.put(0, ints, ints.position(), ints.remaining());
+
+        } else if (pointer instanceof LongBuffer longs) {
+            size = longs.remaining() * Long.BYTES;
+            snapshot = get(size);
+            LongBuffer view = snapshot.longView.limit(longs.remaining());
+            view.put(0, longs, longs.position(), longs.remaining());
 
         } else if (pointer instanceof FloatBuffer floats) {
             size = floats.remaining() * Float.BYTES;
             snapshot = get(size);
-            snapshot.floatView.clear().put(0, floats, floats.position(), floats.remaining());
+            FloatBuffer view = snapshot.floatView.limit(floats.remaining());
+            view.put(0, floats, floats.position(), floats.remaining());
 
         } else if (pointer instanceof DoubleBuffer doubles) {
             size = doubles.remaining() * Double.BYTES;
             snapshot = get(size);
-            snapshot.doubleView.clear().put(0, doubles, doubles.position(), doubles.remaining());
+            DoubleBuffer view = snapshot.doubleView.limit(doubles.remaining());
+            view.put(0, doubles, doubles.position(), doubles.remaining());
 
         } else {
             throw new UnsupportedOperationException("Unsupported buffer type: " + pointer);
@@ -53,9 +64,9 @@ public class BufferPool extends IndexedPool {
         return snapshot;
     }
 
-    public ByteBufferSnapshot snapshot(ByteBuffer pointer) {
-        return new ByteBufferSnapshot(snapshot((Buffer) pointer));
-    }
+//    public ByteBufferSnapshot snapshot(ByteBuffer pointer) {
+//        return new ByteBufferSnapshot(snapshot((Buffer) pointer));
+//    }
 
 //    public ShortBufferSnapshot snapshot(ShortBuffer pointer) {
 //        return new ShortBufferSnapshot(snapshot((Buffer) pointer));
@@ -85,9 +96,11 @@ public class BufferPool extends IndexedPool {
 
     public class BufferSnapshot implements Releasable {
         private final ByteBuffer buffer;
+
         private final ByteBuffer byteView;
         private final ShortBuffer shortView;
         private final IntBuffer intView;
+        private final LongBuffer longView;
         private final FloatBuffer floatView;
         private final DoubleBuffer doubleView;
 
@@ -97,6 +110,7 @@ public class BufferPool extends IndexedPool {
                 this.byteView = buffer.duplicate();
                 this.shortView = buffer.asShortBuffer();
                 this.intView = buffer.asIntBuffer();
+                this.longView = buffer.asLongBuffer();
                 this.floatView = buffer.asFloatBuffer();
                 this.doubleView = buffer.asDoubleBuffer();
             } else {
@@ -104,6 +118,7 @@ public class BufferPool extends IndexedPool {
                 this.byteView = null;
                 this.shortView = null;
                 this.intView = null;
+                this.longView = null;
                 this.floatView = null;
                 this.doubleView = null;
             }
@@ -112,6 +127,18 @@ public class BufferPool extends IndexedPool {
         public ByteBuffer buffer() {
             return buffer;
         }
+
+        public ByteBuffer asByteBuffer() {
+            return byteView;
+        }
+
+//        public ByteBuffer asByteBuffer() {
+//            return byteView;
+//        }
+//
+//        public ByteBuffer asByteBuffer() {
+//            return byteView;
+//        }
 
         @Override
         public void release() {
@@ -134,18 +161,18 @@ public class BufferPool extends IndexedPool {
         }
     }
 
-    public class ByteBufferSnapshot extends BufferSnapshotView {
-        ByteBufferSnapshot(BufferSnapshot snapshot) {
-            super(snapshot);
-            if (snapshot.byteView != null) {
-                snapshot.byteView.limit(snapshot.buffer.remaining() / Byte.BYTES);
-            }
-        }
-
-        public ByteBuffer buffer() {
-            return snapshot.byteView;
-        }
-    }
+//    public class ByteBufferSnapshot extends BufferSnapshotView {
+//        ByteBufferSnapshot(BufferSnapshot snapshot) {
+//            super(snapshot);
+//            if (snapshot.byteView != null) {
+//                snapshot.byteView.limit(snapshot.buffer.remaining() / Byte.BYTES);
+//            }
+//        }
+//
+//        public ByteBuffer buffer() {
+//            return snapshot.byteView;
+//        }
+//    }
 
 //    public class ShortBufferSnapshot extends BufferSnapshotView {
 //        ShortBufferSnapshot(BufferSnapshot snapshot) {

@@ -1056,19 +1056,19 @@ public final class GL11 {
     }
 
     public static void glTexImage1D(int target, int level, int internalformat, int width, int border, int format, int type, DoubleBuffer pixels) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glTexImage1D(int, int, int, int, int, int, int, DoubleBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glTexImage1D(target, level, internalformat, width, border, format, type, pixels);
     }
 
     public static void glTexImage1D(int target, int level, int internalformat, int width, int border, int format, int type, FloatBuffer pixels) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glTexImage1D(int, int, int, int, int, int, int, FloatBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glTexImage1D(target, level, internalformat, width, border, format, type, pixels);
     }
 
     public static void glTexImage1D(int target, int level, int internalformat, int width, int border, int format, int type, IntBuffer pixels) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glTexImage1D(int, int, int, int, int, int, int, IntBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glTexImage1D(target, level, internalformat, width, border, format, type, pixels);
     }
 
     public static void glTexImage1D(int target, int level, int internalformat, int width, int border, int format, int type, ShortBuffer pixels) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glTexImage1D(int, int, int, int, int, int, int, ShortBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glTexImage1D(target, level, internalformat, width, border, format, type, pixels);
     }
 
     public static void glTexImage1D(int target, int level, int internalformat, int width, int border, int format, int type, long pixels_buffer_offset) {
@@ -1128,19 +1128,19 @@ public final class GL11 {
     }
 
     public static void glTexSubImage2D(int target, int level, int xoffset, int yoffset, int width, int height, int format, int type, DoubleBuffer pixels) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glTexSubImage2D(int, int, int, int, int, int, int, int, DoubleBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixels);
     }
 
     public static void glTexSubImage2D(int target, int level, int xoffset, int yoffset, int width, int height, int format, int type, FloatBuffer pixels) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glTexSubImage2D(int, int, int, int, int, int, int, int, FloatBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixels);
     }
 
     public static void glTexSubImage2D(int target, int level, int xoffset, int yoffset, int width, int height, int format, int type, IntBuffer pixels) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glTexSubImage2D(int, int, int, int, int, int, int, int, IntBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixels);
     }
 
     public static void glTexSubImage2D(int target, int level, int xoffset, int yoffset, int width, int height, int format, int type, ShortBuffer pixels) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glTexSubImage2D(int, int, int, int, int, int, int, int, ShortBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixels);
     }
 
     public static void glTexSubImage2D(int target, int level, int xoffset, int yoffset, int width, int height, int format, int type, long pixels_buffer_offset) {

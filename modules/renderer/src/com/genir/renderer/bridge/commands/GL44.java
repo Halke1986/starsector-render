@@ -6,17 +6,14 @@ import com.genir.renderer.bridge.context.TextureUnit;
 import com.genir.renderer.bridge.interfaces.DebugString;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.pool.BufferPool;
-import com.genir.renderer.bridge.pool.BufferPool.ByteBufferSnapshot;
-import com.genir.renderer.bridge.pool.BufferPool.FloatBufferSnapshot;
 import com.genir.renderer.bridge.pool.BufferPool.IntBufferSnapshot;
 
-import java.nio.ByteBuffer;
-import java.nio.FloatBuffer;
+import java.nio.Buffer;
 import java.nio.IntBuffer;
 
 public class GL44 {
-    public static void glBufferStorage(int target, ByteBuffer data, int flags) {
-        record glBufferStorage(int target, ByteBufferSnapshot data, int flags) implements GLCommand {
+    public static void glBufferStorage(int target, Buffer data, int flags) {
+        record glBufferStorage(int target, BufferPool.BufferSnapshot data, int flags) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 org.lwjgl.opengl.GL44.glBufferStorage(target, data.buffer(), flags);
@@ -25,21 +22,7 @@ public class GL44 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        final ByteBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
-        context.exec.execute(new glBufferStorage(target, snapshot, flags));
-    }
-
-    public static void glBufferStorage(int target, FloatBuffer data, int flags) {
-        record glBufferStorage(int target, FloatBufferSnapshot data, int flags) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL44.glBufferStorage(target, data.buffer(), flags);
-                data.release();
-            }
-        }
-
-        final Context context = ContextManager.getThreadContext();
-        final FloatBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
         context.exec.execute(new glBufferStorage(target, snapshot, flags));
     }
 

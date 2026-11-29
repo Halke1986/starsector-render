@@ -26,10 +26,10 @@ public class GL13 {
     }
 
     public static void glCompressedTexImage2D(int target, int level, int internalformat, int width, int height, int border, ByteBuffer data) {
-        record glCompressedTexImage2D(int target, int level, int internalformat, int width, int height, int border, BufferPool.ByteBufferSnapshot data) implements GLCommand {
+        record glCompressedTexImage2D(int target, int level, int internalformat, int width, int height, int border, BufferPool.BufferSnapshot data) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL13.glCompressedTexImage2D(target, level, internalformat, width, height, border, data.buffer());
+                org.lwjgl.opengl.GL13.glCompressedTexImage2D(target, level, internalformat, width, height, border, data.asByteBuffer());
                 data.release();
             }
         }
@@ -39,7 +39,7 @@ public class GL13 {
         context.textureTracker.updateTextureData(texture, level, internalformat, width, height);
         context.textureManager.textureModified(texture);
 
-        final BufferPool.ByteBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
         context.exec.execute(new glCompressedTexImage2D(target, level, internalformat, width, height, border, snapshot));
     }
 
