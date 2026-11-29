@@ -64,26 +64,6 @@ public class BufferPool extends IndexedPool {
         return snapshot;
     }
 
-//    public ByteBufferSnapshot snapshot(ByteBuffer pointer) {
-//        return new ByteBufferSnapshot(snapshot((Buffer) pointer));
-//    }
-
-//    public ShortBufferSnapshot snapshot(ShortBuffer pointer) {
-//        return new ShortBufferSnapshot(snapshot((Buffer) pointer));
-//    }
-
-//    public IntBufferSnapshot snapshot(IntBuffer pointer) {
-//        return new IntBufferSnapshot(snapshot((Buffer) pointer));
-//    }
-
-    public FloatBufferSnapshot snapshot(FloatBuffer pointer) {
-        return new FloatBufferSnapshot(snapshot((Buffer) pointer));
-    }
-
-//    public DoubleBufferSnapshot snapshot(DoubleBuffer pointer) {
-//        return new DoubleBufferSnapshot(snapshot((Buffer) pointer));
-//    }
-
     @Override
     protected BufferSnapshot get(int size) {
         return (BufferSnapshot) super.get(size);
@@ -136,9 +116,9 @@ public class BufferPool extends IndexedPool {
             return intView;
         }
 
-//        public ByteBuffer asByteBuffer() {
-//            return byteView;
-//        }
+        public FloatBuffer asFloatBuffer() {
+            return floatView;
+        }
 
         @Override
         public void release() {
@@ -147,82 +127,4 @@ public class BufferPool extends IndexedPool {
             }
         }
     }
-
-    private class BufferSnapshotView implements Releasable {
-        protected final BufferSnapshot snapshot;
-
-        BufferSnapshotView(BufferSnapshot snapshot) {
-            this.snapshot = snapshot;
-        }
-
-        @Override
-        public void release() {
-            snapshot.release();
-        }
-    }
-
-//    public class ByteBufferSnapshot extends BufferSnapshotView {
-//        ByteBufferSnapshot(BufferSnapshot snapshot) {
-//            super(snapshot);
-//            if (snapshot.byteView != null) {
-//                snapshot.byteView.limit(snapshot.buffer.remaining() / Byte.BYTES);
-//            }
-//        }
-//
-//        public ByteBuffer buffer() {
-//            return snapshot.byteView;
-//        }
-//    }
-
-//    public class ShortBufferSnapshot extends BufferSnapshotView {
-//        ShortBufferSnapshot(BufferSnapshot snapshot) {
-//            super(snapshot);
-//            if (snapshot.shortView != null) {
-//                snapshot.shortView.limit(snapshot.buffer.remaining() / Short.BYTES);
-//            }
-//        }
-//
-//        public ShortBuffer buffer() {
-//            return snapshot.shortView;
-//        }
-//    }
-
-//    public class IntBufferSnapshot extends BufferSnapshotView {
-//        IntBufferSnapshot(BufferSnapshot snapshot) {
-//            super(snapshot);
-//            if (snapshot.intView != null) {
-//                snapshot.intView.limit(snapshot.buffer.remaining() / Integer.BYTES);
-//            }
-//        }
-//
-//        public IntBuffer buffer() {
-//            return snapshot.intView;
-//        }
-//    }
-
-    public class FloatBufferSnapshot extends BufferSnapshotView {
-        FloatBufferSnapshot(BufferSnapshot snapshot) {
-            super(snapshot);
-            if (snapshot.intView != null) {
-                snapshot.floatView.limit(snapshot.buffer.remaining() / Float.BYTES);
-            }
-        }
-
-        public FloatBuffer buffer() {
-            return snapshot.floatView;
-        }
-    }
-
-//    public class DoubleBufferSnapshot extends BufferSnapshotView {
-//        DoubleBufferSnapshot(BufferSnapshot snapshot) {
-//            super(snapshot);
-//            if (snapshot.doubleView != null) {
-//                snapshot.doubleView.limit(snapshot.buffer.remaining() / Double.BYTES);
-//            }
-//        }
-//
-//        public DoubleBuffer buffer() {
-//            return snapshot.doubleView;
-//        }
-//    }
 }

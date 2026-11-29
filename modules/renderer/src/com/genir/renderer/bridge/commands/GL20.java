@@ -5,7 +5,6 @@ import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.interfaces.GLGetter;
 import com.genir.renderer.bridge.pool.BufferPool;
-import com.genir.renderer.bridge.pool.BufferPool.FloatBufferSnapshot;
 
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
@@ -218,16 +217,16 @@ public class GL20 {
     }
 
     public static void glUniform1(int location, FloatBuffer values) {
-        record glUniform1(int location, FloatBufferSnapshot values) implements GLCommand {
+        record glUniform1(int location, BufferPool.BufferSnapshot values) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glUniform1(location, values.buffer());
+                org.lwjgl.opengl.GL20.glUniform1(location, values.asFloatBuffer());
                 values.release();
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        final FloatBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(values);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(values);
         context.exec.execute(new glUniform1(location, snapshot));
     }
 
@@ -256,16 +255,16 @@ public class GL20 {
     }
 
     public static void glUniform2(int location, FloatBuffer values) {
-        record glUniform2(int location, FloatBufferSnapshot values) implements GLCommand {
+        record glUniform2(int location, BufferPool.BufferSnapshot values) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glUniform2(location, values.buffer());
+                org.lwjgl.opengl.GL20.glUniform2(location, values.asFloatBuffer());
                 values.release();
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        final FloatBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(values);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(values);
         context.exec.execute(new glUniform2(location, snapshot));
     }
 
@@ -294,16 +293,16 @@ public class GL20 {
     }
 
     public static void glUniform3(int location, FloatBuffer values) {
-        record glUniform3(int location, FloatBufferSnapshot values) implements GLCommand {
+        record glUniform3(int location, BufferPool.BufferSnapshot values) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glUniform3(location, values.buffer());
+                org.lwjgl.opengl.GL20.glUniform3(location, values.asFloatBuffer());
                 values.release();
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        final FloatBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(values);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(values);
         context.exec.execute(new glUniform3(location, snapshot));
     }
 
@@ -332,16 +331,16 @@ public class GL20 {
     }
 
     public static void glUniform4(int location, FloatBuffer values) {
-        record glUniform4(int location, FloatBufferSnapshot values) implements GLCommand {
+        record glUniform4(int location, BufferPool.BufferSnapshot values) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glUniform4(location, values.buffer());
+                org.lwjgl.opengl.GL20.glUniform4(location, values.asFloatBuffer());
                 values.release();
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        final FloatBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(values);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(values);
         context.exec.execute(new glUniform4(location, snapshot));
     }
 
@@ -423,30 +422,30 @@ public class GL20 {
     }
 
     public static void glUniformMatrix4(int location, boolean transpose, FloatBuffer matrices) {
-        record glUniformMatrix4(int location, boolean transpose, FloatBufferSnapshot matrices) implements GLCommand {
+        record glUniformMatrix4(int location, boolean transpose, BufferPool.BufferSnapshot matrices) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glUniformMatrix4(location, transpose, matrices.buffer());
+                org.lwjgl.opengl.GL20.glUniformMatrix4(location, transpose, matrices.asFloatBuffer());
                 matrices.release();
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        final FloatBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(matrices);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(matrices);
         context.exec.execute(new glUniformMatrix4(location, transpose, snapshot));
     }
 
     public static void glUniformMatrix3(int location, boolean transpose, FloatBuffer matrices) {
-        record glUniformMatrix3(int location, boolean transpose, FloatBufferSnapshot matrices) implements GLCommand {
+        record glUniformMatrix3(int location, boolean transpose, BufferPool.BufferSnapshot matrices) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glUniformMatrix3(location, transpose, matrices.buffer());
+                org.lwjgl.opengl.GL20.glUniformMatrix3(location, transpose, matrices.asFloatBuffer());
                 matrices.release();
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        final FloatBufferSnapshot snapshot = BufferPool.bufferPool.snapshot(matrices);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(matrices);
         context.exec.execute(new glUniformMatrix3(location, transpose, snapshot));
     }
 
