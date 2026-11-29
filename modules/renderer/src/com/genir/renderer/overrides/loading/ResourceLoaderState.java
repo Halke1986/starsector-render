@@ -21,7 +21,7 @@ import com.genir.renderer.async.ExecutorFactory;
 import com.genir.renderer.bridge.context.Context;
 import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.context.debug.DebugMode;
-import com.genir.renderer.debug.SamplerRunner;
+import com.genir.renderer.debug.samplers.SamplerRunner;
 import com.genir.renderer.debug.Watchdog;
 import com.genir.renderer.overrides.GameState;
 import com.genir.renderer.overrides.StarfarerSettings;
@@ -38,7 +38,6 @@ import java.awt.*;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -164,9 +163,7 @@ public class ResourceLoaderState {
         context.stallDetector.enableDetection();
         GameState.gameInitialized = true;
         FileLoader.FileLoader_getInstance().initGameplay();
-        if (Objects.equals(System.getProperty("com.genir.renderer.settings.sampler"), "true")) {
-            SamplerRunner.samplerRunner.start();
-        }
+        SamplerRunner.samplerRunner.start();
     }
 
     /**

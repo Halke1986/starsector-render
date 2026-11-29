@@ -25,12 +25,22 @@ public final class MemoryLeakSampler {
                     "JFR.start name=%s settings=profile dumponexit=false",
                     fileName));
 
-            // Try to ensure stack traces and old object sampling are enabled.
-            // Not all JVMs expose these options; failures are tolerated.
-            if (enableOld) {
-                tryEnableOldObjectSampling(pid, fileName);
-            }
-            tryEnableAllocationStackTraces(pid, fileName);
+            jcmd(pid, String.format(Locale.ROOT,
+                    "JFR.start name=\"%s\" settings=profile dumponexit=false " +
+                            "jdk.OldObjectSample#enabled=true " +
+                            "jdk.OldObjectSample#stackTrace=true " +
+                            "jdk.ObjectAllocationInNewTLAB#enabled=true " +
+                            "jdk.ObjectAllocationInNewTLAB#stackTrace=true " +
+                            "jdk.ObjectAllocationOutsideTLAB#enabled=true " +
+                            "jdk.ObjectAllocationOutsideTLAB#stackTrace=true",
+                    fileName));
+
+//            // Try to ensure stack traces and old object sampling are enabled.
+//            // Not all JVMs expose these options; failures are tolerated.
+//            if (enableOld) {
+//                tryEnableOldObjectSampling(pid, fileName);
+//            }
+//            tryEnableAllocationStackTraces(pid, fileName);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -66,45 +76,6 @@ public final class MemoryLeakSampler {
             }
         } finally {
             vm.detach();
-        }
-    }
-
-    /**
-     * Attempts to enable old object sampling. If the JVM doesn't support it or the syntax differs,
-     * this will fail and be ignored by caller.
-     * <p>
-     * This relies on the presence of a JFR configuration command that accepts event settings.
-     * On some builds, this is supported via JFR.configure; on others, you must supply a custom .jfc.
-     */
-    private static void tryEnableOldObjectSampling(String pid, String recordingName) {
-        try {
-            // Common jcmd syntax on newer JDKs:
-            // JFR.configure name=<rec> add=true "jdk.OldObjectSample#enabled=true" "jdk.OldObjectSample#stackTrace=true"
-            jcmd(pid, String.format(Locale.ROOT,
-                    "JFR.configure name=%s add=true " +
-                            "\"jdk.OldObjectSample#enabled=true\" " +
-                            "\"jdk.OldObjectSample#stackTrace=true\"",
-                    recordingName));
-        } catch (Throwable ignored) {
-            // If this fails on your JVM, the portable fallback is a custom .jfc settings file.
-        }
-    }
-
-    /**
-     * Ensures allocation events include stack traces (where supported).
-     * Most "profile" configs already include allocation events; stack traces may be disabled depending on config.
-     */
-    private static void tryEnableAllocationStackTraces(String pid, String recordingName) {
-        try {
-            jcmd(pid, String.format(Locale.ROOT,
-                    "JFR.configure name=%s add=true " +
-                            "\"jdk.ObjectAllocationInNewTLAB#enabled=true\" " +
-                            "\"jdk.ObjectAllocationInNewTLAB#stackTrace=true\" " +
-                            "\"jdk.ObjectAllocationOutsideTLAB#enabled=true\" " +
-                            "\"jdk.ObjectAllocationOutsideTLAB#stackTrace=true\"",
-                    recordingName));
-        } catch (Throwable ignored) {
-            // Same note as above: if unsupported, use a custom .jfc settings file.
         }
     }
 
