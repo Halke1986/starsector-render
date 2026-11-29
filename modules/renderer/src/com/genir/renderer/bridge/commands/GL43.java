@@ -5,6 +5,7 @@ import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.interfaces.GLGetter;
 import com.genir.renderer.bridge.pool.BufferPool;
+import com.genir.renderer.bridge.pool.BufferSnapshot;
 import org.lwjgl.opengl.KHRDebugCallback;
 
 import java.nio.IntBuffer;
@@ -59,7 +60,7 @@ public class GL43 {
     }
 
     public static void glDebugMessageControl(int source, int type, int severity, IntBuffer ids, boolean enabled) {
-        record glDebugMessageControl(int source, int type, int severity, BufferPool.BufferSnapshot ids, boolean enabled) implements GLCommand {
+        record glDebugMessageControl(int source, int type, int severity, BufferSnapshot ids, boolean enabled) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 org.lwjgl.opengl.GL43.glDebugMessageControl(source, type, severity, ids.asIntBuffer(), enabled);
@@ -68,7 +69,7 @@ public class GL43 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(ids);
+        final BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(ids);
         context.exec.execute(new glDebugMessageControl(source, type, severity, snapshot, enabled));
     }
 

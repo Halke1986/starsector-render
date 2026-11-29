@@ -5,6 +5,7 @@ import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.context.TextureUnit;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.pool.BufferPool;
+import com.genir.renderer.bridge.pool.BufferSnapshot;
 import com.genir.renderer.debug.Assert;
 
 import java.nio.ByteBuffer;
@@ -26,7 +27,7 @@ public class GL13 {
     }
 
     public static void glCompressedTexImage2D(int target, int level, int internalformat, int width, int height, int border, ByteBuffer data) {
-        record glCompressedTexImage2D(int target, int level, int internalformat, int width, int height, int border, BufferPool.BufferSnapshot data) implements GLCommand {
+        record glCompressedTexImage2D(int target, int level, int internalformat, int width, int height, int border, BufferSnapshot data) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 org.lwjgl.opengl.GL13.glCompressedTexImage2D(target, level, internalformat, width, height, border, data.asByteBuffer());
@@ -39,7 +40,7 @@ public class GL13 {
         context.textureTracker.updateTextureData(texture, level, internalformat, width, height);
         context.textureManager.textureModified(texture);
 
-        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
+        final BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
         context.exec.execute(new glCompressedTexImage2D(target, level, internalformat, width, height, border, snapshot));
     }
 

@@ -5,6 +5,7 @@ import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.interfaces.GLGetter;
 import com.genir.renderer.bridge.pool.BufferPool;
+import com.genir.renderer.bridge.pool.BufferSnapshot;
 
 import java.nio.Buffer;
 import java.nio.IntBuffer;
@@ -71,7 +72,7 @@ public class GL15 {
     }
 
     public static void glBufferData(int target, Buffer data, int usage) {
-        record glBufferData(int target, BufferPool.BufferSnapshot data, int usage) implements GLCommand {
+        record glBufferData(int target, BufferSnapshot data, int usage) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 org.lwjgl.opengl.GL15.glBufferData(target, data.buffer(), usage);
@@ -80,12 +81,12 @@ public class GL15 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
+        final BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
         context.exec.execute(new glBufferData(target, snapshot, usage));
     }
 
     public static void glBufferSubData(int target, long offset, Buffer data) {
-        record glBufferSubData(int target, long offset, BufferPool.BufferSnapshot data) implements GLCommand {
+        record glBufferSubData(int target, long offset, BufferSnapshot data) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data.buffer());
@@ -94,7 +95,7 @@ public class GL15 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
+        final BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
         context.exec.execute(new glBufferSubData(target, offset, snapshot));
     }
 

@@ -6,6 +6,7 @@ import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.interfaces.GLGetter;
 import com.genir.renderer.bridge.pool.BufferPool;
+import com.genir.renderer.bridge.pool.BufferSnapshot;
 
 import java.nio.IntBuffer;
 
@@ -37,7 +38,7 @@ public class GL31 {
     }
 
     public static void glDrawElementsInstanced(int mode, IntBuffer indices, int primcount) {
-        record glDrawElementsInstanced(int mode, BufferPool.BufferSnapshot indices, int primcount) implements GLCommand {
+        record glDrawElementsInstanced(int mode, BufferSnapshot indices, int primcount) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 context.attribManager.applyDrawAttribs();
@@ -47,7 +48,7 @@ public class GL31 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(indices);
+        final BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(indices);
         context.exec.execute(new glDrawElementsInstanced(mode, snapshot, primcount));
     }
 

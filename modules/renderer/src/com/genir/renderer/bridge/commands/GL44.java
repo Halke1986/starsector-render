@@ -6,13 +6,14 @@ import com.genir.renderer.bridge.context.TextureUnit;
 import com.genir.renderer.bridge.interfaces.DebugString;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.pool.BufferPool;
+import com.genir.renderer.bridge.pool.BufferSnapshot;
 
 import java.nio.Buffer;
 import java.nio.IntBuffer;
 
 public class GL44 {
     public static void glBufferStorage(int target, Buffer data, int flags) {
-        record glBufferStorage(int target, BufferPool.BufferSnapshot data, int flags) implements GLCommand {
+        record glBufferStorage(int target, BufferSnapshot data, int flags) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 org.lwjgl.opengl.GL44.glBufferStorage(target, data.buffer(), flags);
@@ -21,7 +22,7 @@ public class GL44 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
+        final BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(data);
         context.exec.execute(new glBufferStorage(target, snapshot, flags));
     }
 
@@ -38,7 +39,7 @@ public class GL44 {
     }
 
     public static void glBindTextures(int first, int count, IntBuffer textures) {
-        record glBindTextures(int first, int count, BufferPool.BufferSnapshot textures, int[] targets) implements GLCommand, DebugString {
+        record glBindTextures(int first, int count, BufferSnapshot textures, int[] targets) implements GLCommand, DebugString {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 org.lwjgl.opengl.GL44.glBindTextures(first, count, textures.asIntBuffer());
@@ -107,7 +108,7 @@ public class GL44 {
             }
         }
 
-        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(textures);
+        final BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(textures);
         context.exec.execute(new glBindTextures(first, count, snapshot, targets));
     }
 }
