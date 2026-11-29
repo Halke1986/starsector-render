@@ -5,6 +5,7 @@ import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.context.Matrix;
 import com.genir.renderer.bridge.context.array.ArraysSnapshot;
 import com.genir.renderer.bridge.context.stall.AttribState;
+import com.genir.renderer.bridge.context.stall.ExcessiveSynchronizationException;
 import com.genir.renderer.bridge.interfaces.DebugString;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.interfaces.GLGetter;
@@ -1338,7 +1339,7 @@ public class GL11 {
                 }
         }
 
-        record glGetInteger(int pname, int expected) implements GLGetter<Integer> {
+        record glGetInteger(int pname) implements GLGetter<Integer> {
             @Override
             public Integer call(Context context) {
                 return org.lwjgl.opengl.GL11.glGetInteger(pname);
@@ -1346,7 +1347,11 @@ public class GL11 {
         }
 
         // Fallback to blocking GL call.
-        return context.exec.get(new glGetInteger(pname, 0));
+        try {
+            return context.exec.get(new glGetInteger(pname));
+        } catch (ExcessiveSynchronizationException e) {
+            throw new ExcessiveSynchronizationException("Too many blocking OpenGL calls: " + new glGetInteger(pname).toString());
+        }
     }
 
     public static void glGetInteger(int pname, IntBuffer params) {

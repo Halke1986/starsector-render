@@ -3,6 +3,7 @@ package com.genir.renderer.bridge.context;
 import com.genir.renderer.async.AsyncException;
 import com.genir.renderer.async.ExecutorFactory;
 import com.genir.renderer.bridge.commands.GLSync;
+import com.genir.renderer.bridge.context.stall.ExcessiveSynchronizationException;
 import com.genir.renderer.bridge.interfaces.DebugString;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.interfaces.GLGetter;
@@ -86,7 +87,7 @@ public class Executor {
             // Assume non-heap optimized command, but pass args just in case.
             logCommand(context, new float[Frame.ARGS_NUM], 0, command);
 
-            throw new RuntimeException("Asynchronous pipeline stall");
+            throw new ExcessiveSynchronizationException();
         }
 
         execute(command);
