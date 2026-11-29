@@ -42,7 +42,7 @@ public class GL31 {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 context.attribManager.applyDrawAttribs();
-                org.lwjgl.opengl.GL31.glDrawElementsInstanced(mode, indices.buffer, primcount);
+                org.lwjgl.opengl.GL31.glDrawElementsInstanced(mode, indices.buffer(), primcount);
                 indices.release();
             }
         }

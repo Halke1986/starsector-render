@@ -63,7 +63,7 @@ public class GL43 {
         record glDebugMessageControl(int source, int type, int severity, IntBufferSnapshot ids, boolean enabled) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL43.glDebugMessageControl(source, type, severity, ids.buffer, enabled);
+                org.lwjgl.opengl.GL43.glDebugMessageControl(source, type, severity, ids.buffer(), enabled);
                 ids.release();
             }
         }

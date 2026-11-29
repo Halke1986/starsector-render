@@ -48,7 +48,7 @@ public class GL14 {
             }
 
             public void runDraw() {
-                org.lwjgl.opengl.GL14.glMultiDrawArrays(mode, piFirst.buffer, piCount.buffer);
+                org.lwjgl.opengl.GL14.glMultiDrawArrays(mode, piFirst.buffer(), piCount.buffer());
             }
         }
 

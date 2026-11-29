@@ -222,7 +222,7 @@ public class GL20 {
         record glUniform1(int location, FloatBufferSnapshot values) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glUniform1(location, values.buffer);
+                org.lwjgl.opengl.GL20.glUniform1(location, values.buffer());
                 values.release();
             }
         }
@@ -260,7 +260,7 @@ public class GL20 {
         record glUniform2(int location, FloatBufferSnapshot values) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glUniform2(location, values.buffer);
+                org.lwjgl.opengl.GL20.glUniform2(location, values.buffer());
                 values.release();
             }
         }
@@ -298,7 +298,7 @@ public class GL20 {
         record glUniform3(int location, FloatBufferSnapshot values) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glUniform3(location, values.buffer);
+                org.lwjgl.opengl.GL20.glUniform3(location, values.buffer());
                 values.release();
             }
         }
@@ -336,7 +336,7 @@ public class GL20 {
         record glUniform4(int location, FloatBufferSnapshot values) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glUniform4(location, values.buffer);
+                org.lwjgl.opengl.GL20.glUniform4(location, values.buffer());
                 values.release();
             }
         }
@@ -427,7 +427,7 @@ public class GL20 {
         record glUniformMatrix4(int location, boolean transpose, FloatBufferSnapshot matrices) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glUniformMatrix4(location, transpose, matrices.buffer);
+                org.lwjgl.opengl.GL20.glUniformMatrix4(location, transpose, matrices.buffer());
                 matrices.release();
             }
         }
@@ -441,7 +441,7 @@ public class GL20 {
         record glUniformMatrix3(int location, boolean transpose, FloatBufferSnapshot matrices) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glUniformMatrix3(location, transpose, matrices.buffer);
+                org.lwjgl.opengl.GL20.glUniformMatrix3(location, transpose, matrices.buffer());
                 matrices.release();
             }
         }
@@ -467,7 +467,7 @@ public class GL20 {
         record glDrawBuffers(IntBufferSnapshot buffers) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL20.glDrawBuffers(buffers.buffer);
+                org.lwjgl.opengl.GL20.glDrawBuffers(buffers.buffer());
                 buffers.release();
             }
         }

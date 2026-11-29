@@ -19,7 +19,7 @@ public class GL44 {
         record glBufferStorage(int target, ByteBufferSnapshot data, int flags) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL44.glBufferStorage(target, data.buffer, flags);
+                org.lwjgl.opengl.GL44.glBufferStorage(target, data.buffer(), flags);
                 data.release();
             }
         }
@@ -33,7 +33,7 @@ public class GL44 {
         record glBufferStorage(int target, FloatBufferSnapshot data, int flags) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL44.glBufferStorage(target, data.buffer, flags);
+                org.lwjgl.opengl.GL44.glBufferStorage(target, data.buffer(), flags);
                 data.release();
             }
         }
@@ -59,7 +59,7 @@ public class GL44 {
         record glBindTextures(int first, int count, IntBufferSnapshot textures, int[] targets) implements GLCommand, DebugString {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL44.glBindTextures(first, count, textures.buffer);
+                org.lwjgl.opengl.GL44.glBindTextures(first, count, textures.buffer());
 
                 // Leave the buffer allocated in case the debug log requires it.
                 // GL44.glBindTextures call is infrequent enough that it should
@@ -74,11 +74,11 @@ public class GL44 {
                 builder.append("first=").append(first).append(", ");
                 builder.append("count=").append(count).append(", ");
 
-                if (textures.buffer == null) {
+                if (textures.buffer() == null) {
                     builder.append("textures=null, ");
                 } else {
                     builder.append("textures=[");
-                    IntBuffer reader = textures.buffer.duplicate();
+                    IntBuffer reader = textures.buffer().duplicate();
                     for (int i = 0; i < count; i++) {
                         builder.append(reader.get());
                         if (i != count - 1) {

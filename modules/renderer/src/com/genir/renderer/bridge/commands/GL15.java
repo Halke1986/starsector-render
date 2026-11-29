@@ -80,7 +80,7 @@ public class GL15 {
         record glBufferData(int target, FloatBufferSnapshot data, int usage) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferData(target, data.buffer, usage);
+                org.lwjgl.opengl.GL15.glBufferData(target, data.buffer(), usage);
                 data.release();
             }
         }
@@ -94,7 +94,7 @@ public class GL15 {
         record glBufferData(int target, ByteBufferSnapshot data, int usage) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferData(target, data.buffer, usage);
+                org.lwjgl.opengl.GL15.glBufferData(target, data.buffer(), usage);
                 data.release();
             }
         }
@@ -108,7 +108,7 @@ public class GL15 {
         record glBufferData(int target, ShortBufferSnapshot data, int usage) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferData(target, data.buffer, usage);
+                org.lwjgl.opengl.GL15.glBufferData(target, data.buffer(), usage);
                 data.release();
             }
         }
@@ -122,7 +122,7 @@ public class GL15 {
         record glBufferData(int target, IntBufferSnapshot data, int usage) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferData(target, data.buffer, usage);
+                org.lwjgl.opengl.GL15.glBufferData(target, data.buffer(), usage);
                 data.release();
             }
         }
@@ -136,7 +136,7 @@ public class GL15 {
         record glBufferSubData(int target, long offset, FloatBufferSnapshot data) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data.buffer);
+                org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data.buffer());
                 data.release();
             }
         }
@@ -150,7 +150,7 @@ public class GL15 {
         record glBufferSubData(int target, long offset, ShortBufferSnapshot data) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data.buffer);
+                org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data.buffer());
                 data.release();
             }
         }
@@ -164,7 +164,7 @@ public class GL15 {
         record glBufferSubData(int target, long offset, IntBufferSnapshot data) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data.buffer);
+                org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data.buffer());
                 data.release();
             }
         }
@@ -178,7 +178,7 @@ public class GL15 {
         record glBufferSubData(int target, long offset, ByteBufferSnapshot data) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data.buffer);
+                org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data.buffer());
                 data.release();
             }
         }

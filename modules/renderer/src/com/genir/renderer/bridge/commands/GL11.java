@@ -12,7 +12,6 @@ import com.genir.renderer.bridge.pool.BufferPool;
 import com.genir.renderer.bridge.pool.BufferPool.ByteBufferSnapshot;
 import com.genir.renderer.bridge.pool.BufferPool.FloatBufferSnapshot;
 import com.genir.renderer.bridge.pool.BufferPool.IntBufferSnapshot;
-import com.genir.renderer.bridge.pool.BufferPool2;
 import org.lwjgl.opengl.ATIMeminfo;
 import org.lwjgl.opengl.NVXGpuMemoryInfo;
 
@@ -407,7 +406,7 @@ public class GL11 {
             }
 
             public void runDraw() {
-                org.lwjgl.opengl.GL11.glDrawElements(mode, indices.buffer);
+                org.lwjgl.opengl.GL11.glDrawElements(mode, indices.buffer());
             }
         }
 
@@ -591,7 +590,7 @@ public class GL11 {
         record glMultMatrix(FloatBufferSnapshot m) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                context.matrixManager.glMultMatrix(m.buffer);
+                context.matrixManager.glMultMatrix(m.buffer());
 
                 m.release();
             }
@@ -607,7 +606,7 @@ public class GL11 {
         record glLoadMatrix(FloatBufferSnapshot m) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                context.matrixManager.glLoadMatrix(m.buffer);
+                context.matrixManager.glLoadMatrix(m.buffer());
 
                 m.release();
             }
@@ -849,7 +848,7 @@ public class GL11 {
         record glTexParameter(int target, int pname, FloatBufferSnapshot param) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL11.glTexParameter(target, pname, param.buffer);
+                org.lwjgl.opengl.GL11.glTexParameter(target, pname, param.buffer());
 
                 param.release();
             }
@@ -1037,7 +1036,7 @@ public class GL11 {
         record glTexImage1D(int target, int level, int internalformat, int width, int border, int format, int type, ByteBufferSnapshot pixels) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL11.glTexImage1D(target, level, internalformat, width, border, format, type, pixels.buffer);
+                org.lwjgl.opengl.GL11.glTexImage1D(target, level, internalformat, width, border, format, type, pixels.buffer());
                 pixels.release();
             }
         }
@@ -1052,7 +1051,7 @@ public class GL11 {
     }
 
     public static void glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, Buffer pixels) {
-        record glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, BufferPool2.BufferSnapshot pixels) implements GLCommand {
+        record glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, BufferPool.BufferSnapshot pixels) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 org.lwjgl.opengl.GL11.glTexImage2D(target, level, internalformat, width, height, border, format, type, pixels.buffer());
@@ -1065,7 +1064,7 @@ public class GL11 {
         context.textureTracker.updateTextureData(texture, level, internalformat, width, height);
         context.textureManager.textureModified(texture);
 
-        final BufferPool2.BufferSnapshot snapshot = BufferPool2.bufferPool2.snapshot(pixels);
+        final BufferPool.BufferSnapshot snapshot = BufferPool.bufferPool.snapshot(pixels);
         context.exec.execute(new glTexImage2D(target, level, internalformat, width, height, border, format, type, snapshot));
     }
 
@@ -1073,7 +1072,7 @@ public class GL11 {
         record glTexSubImage2D(int target, int level, int xoffset, int yoffset, int width, int height, int format, int type, ByteBufferSnapshot pixels) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL11.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixels.buffer);
+                org.lwjgl.opengl.GL11.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixels.buffer());
                 pixels.release();
             }
         }
@@ -1087,7 +1086,7 @@ public class GL11 {
         record glTexSubImage1D(int target, int level, int xoffset, int width, int format, int type, FloatBufferSnapshot pixels) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL11.glTexSubImage1D(target, level, xoffset, width, format, type, pixels.buffer);
+                org.lwjgl.opengl.GL11.glTexSubImage1D(target, level, xoffset, width, format, type, pixels.buffer());
                 pixels.release();
             }
         }
@@ -1101,7 +1100,7 @@ public class GL11 {
         record glLight(int light, int pname, FloatBufferSnapshot params) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL11.glLight(light, pname, params.buffer);
+                org.lwjgl.opengl.GL11.glLight(light, pname, params.buffer());
 
                 params.release();
             }
@@ -1116,7 +1115,7 @@ public class GL11 {
         record glMaterial(int face, int pname, FloatBufferSnapshot params) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL11.glMaterial(face, pname, params.buffer);
+                org.lwjgl.opengl.GL11.glMaterial(face, pname, params.buffer());
 
                 params.release();
             }

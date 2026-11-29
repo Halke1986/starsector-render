@@ -3,145 +3,199 @@ package com.genir.renderer.bridge.pool;
 import com.genir.renderer.bridge.interfaces.Releasable;
 import org.lwjgl.BufferUtils;
 
-import java.nio.ByteBuffer;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
-import java.nio.ShortBuffer;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.nio.*;
 
-public class BufferPool {
-    public static final BufferPool bufferPool = new BufferPool();
+public class BufferPool extends IndexedPool {
+    public static BufferPool bufferPool = new BufferPool();
 
-    private final BufferPoolBase shortPool = new BufferPoolBase(ShortBufferSnapshot.class);
-    private final BufferPoolBase intPool = new BufferPoolBase(IntBufferSnapshot.class);
-    private final BufferPoolBase bytePool = new BufferPoolBase(ByteBufferSnapshot.class);
-    private final BufferPoolBase floatPool = new BufferPoolBase(FloatBufferSnapshot.class);
+    private BufferPool() {
+        super(BufferSnapshot.class);
+    }
 
-    public FloatBufferSnapshot snapshot(FloatBuffer params) {
-        if (params == null) {
-            return new FloatBufferSnapshot(0);
+    public BufferSnapshot snapshot(Buffer pointer) {
+        if (pointer == null) {
+            return new BufferSnapshot(null);
         }
 
-        FloatBufferSnapshot snapshot = (FloatBufferSnapshot) floatPool.get(params.remaining());
+        int size;
+        BufferSnapshot snapshot;
 
-        snapshot.buffer.clear();
-        snapshot.buffer.put(0, params, params.position(), params.remaining());
-        snapshot.buffer.limit(params.remaining());
+        if (pointer instanceof ByteBuffer bytes) {
+            size = bytes.remaining() * Byte.BYTES;
+            snapshot = get(size);
+            snapshot.byteView.clear().put(0, bytes, bytes.position(), bytes.remaining());
 
-        snapshot.alreadyCleaned.set(false);
+        } else if (pointer instanceof ShortBuffer shorts) {
+            size = shorts.remaining() * Short.BYTES;
+            snapshot = get(size);
+            snapshot.shortView.clear().put(0, shorts, shorts.position(), shorts.remaining());
 
+        } else if (pointer instanceof IntBuffer ints) {
+            size = ints.remaining() * Integer.BYTES;
+            snapshot = get(size);
+            snapshot.intView.clear().put(0, ints, ints.position(), ints.remaining());
+
+        } else if (pointer instanceof FloatBuffer floats) {
+            size = floats.remaining() * Float.BYTES;
+            snapshot = get(size);
+            snapshot.floatView.clear().put(0, floats, floats.position(), floats.remaining());
+
+        } else if (pointer instanceof DoubleBuffer doubles) {
+            size = doubles.remaining() * Double.BYTES;
+            snapshot = get(size);
+            snapshot.doubleView.clear().put(0, doubles, doubles.position(), doubles.remaining());
+
+        } else {
+            throw new UnsupportedOperationException("Unsupported buffer type: " + pointer);
+        }
+
+        snapshot.buffer.limit(size);
         return snapshot;
     }
 
-    public ByteBufferSnapshot snapshot(ByteBuffer params) {
-        if (params == null) {
-            return new ByteBufferSnapshot(0);
-        }
-
-        ByteBufferSnapshot snapshot = (ByteBufferSnapshot) bytePool.get(params.remaining());
-
-        snapshot.buffer.clear();
-        snapshot.buffer.put(0, params, params.position(), params.remaining());
-        snapshot.buffer.limit(params.remaining());
-
-        snapshot.alreadyCleaned.set(false);
-
-        return snapshot;
+    public ByteBufferSnapshot snapshot(ByteBuffer pointer) {
+        return new ByteBufferSnapshot(snapshot((Buffer) pointer));
     }
 
-    public IntBufferSnapshot snapshot(IntBuffer params) {
-        if (params == null) {
-            return new IntBufferSnapshot(0);
-        }
-
-        IntBufferSnapshot snapshot = (IntBufferSnapshot) intPool.get(params.remaining());
-
-        snapshot.buffer.clear();
-        snapshot.buffer.put(0, params, params.position(), params.remaining());
-        snapshot.buffer.limit(params.remaining());
-
-        snapshot.alreadyCleaned.set(false);
-
-        return snapshot;
+    public ShortBufferSnapshot snapshot(ShortBuffer pointer) {
+        return new ShortBufferSnapshot(snapshot((Buffer) pointer));
     }
 
-    public ShortBufferSnapshot snapshot(ShortBuffer params) {
-        if (params == null) {
-            return new ShortBufferSnapshot(0);
-        }
-
-        ShortBufferSnapshot snapshot = (ShortBufferSnapshot) shortPool.get(params.remaining());
-
-        snapshot.buffer.clear();
-        snapshot.buffer.put(0, params, params.position(), params.remaining());
-        snapshot.buffer.limit(params.remaining());
-
-        snapshot.alreadyCleaned.set(false);
-
-        return snapshot;
+    public IntBufferSnapshot snapshot(IntBuffer pointer) {
+        return new IntBufferSnapshot(snapshot((Buffer) pointer));
     }
 
-    public static class FloatBufferSnapshot implements Releasable {
-        public final FloatBuffer buffer;
-        final AtomicBoolean alreadyCleaned = new AtomicBoolean(false);
+    public FloatBufferSnapshot snapshot(FloatBuffer pointer) {
+        return new FloatBufferSnapshot(snapshot((Buffer) pointer));
+    }
 
-        FloatBufferSnapshot(int n2size) {
-            buffer = n2size != 0 ? BufferUtils.createFloatBuffer(n2size) : null;
+    public DoubleBufferSnapshot snapshot(DoubleBuffer pointer) {
+        return new DoubleBufferSnapshot(snapshot((Buffer) pointer));
+    }
+
+    @Override
+    protected BufferSnapshot get(int size) {
+        return (BufferSnapshot) super.get(size);
+    }
+
+    @Override
+    protected Object newElem(int n2size) {
+        return new BufferSnapshot(BufferUtils.createByteBuffer(n2size));
+    }
+
+    public class BufferSnapshot implements Releasable {
+        private final ByteBuffer buffer;
+        private final ByteBuffer byteView;
+        private final ShortBuffer shortView;
+        private final IntBuffer intView;
+        private final FloatBuffer floatView;
+        private final DoubleBuffer doubleView;
+
+        BufferSnapshot(ByteBuffer buffer) {
+            if (buffer != null) {
+                this.buffer = buffer;
+                this.byteView = buffer.duplicate();
+                this.shortView = buffer.asShortBuffer();
+                this.intView = buffer.asIntBuffer();
+                this.floatView = buffer.asFloatBuffer();
+                this.doubleView = buffer.asDoubleBuffer();
+            } else {
+                this.buffer = null;
+                this.byteView = null;
+                this.shortView = null;
+                this.intView = null;
+                this.floatView = null;
+                this.doubleView = null;
+            }
+        }
+
+        public ByteBuffer buffer() {
+            return buffer;
         }
 
         @Override
         public void release() {
-            if (buffer != null && alreadyCleaned.compareAndSet(false, true)) {
-                BufferPool.bufferPool.floatPool.put(buffer.capacity(), this);
+            if (buffer != null) {
+                put(buffer.capacity(), this);
             }
         }
     }
 
-    public static class ByteBufferSnapshot implements Releasable {
-        public final ByteBuffer buffer;
-        final AtomicBoolean alreadyCleaned = new AtomicBoolean(false);
+    private class BufferSnapshotView implements Releasable {
+        protected final BufferSnapshot snapshot;
 
-        ByteBufferSnapshot(int n2size) {
-            buffer = n2size != 0 ? BufferUtils.createByteBuffer(n2size) : null;
+        BufferSnapshotView(BufferSnapshot snapshot) {
+            this.snapshot = snapshot;
         }
 
         @Override
         public void release() {
-            if (buffer != null && alreadyCleaned.compareAndSet(false, true)) {
-                BufferPool.bufferPool.bytePool.put(buffer.capacity(), this);
-            }
+            snapshot.release();
         }
     }
 
-    public static class IntBufferSnapshot implements Releasable {
-        public final IntBuffer buffer;
-        final AtomicBoolean alreadyCleaned = new AtomicBoolean(false);
-
-        IntBufferSnapshot(int n2size) {
-            buffer = n2size != 0 ? BufferUtils.createIntBuffer(n2size) : null;
+    public class ByteBufferSnapshot extends BufferSnapshotView {
+        ByteBufferSnapshot(BufferSnapshot snapshot) {
+            super(snapshot);
+            if (snapshot.byteView != null) {
+                snapshot.byteView.limit(snapshot.buffer.remaining() / Byte.BYTES);
+            }
         }
 
-        @Override
-        public void release() {
-            if (buffer != null && alreadyCleaned.compareAndSet(false, true)) {
-                BufferPool.bufferPool.intPool.put(buffer.capacity(), this);
-            }
+        public ByteBuffer buffer() {
+            return snapshot.byteView;
         }
     }
 
-    public static class ShortBufferSnapshot implements Releasable {
-        public final ShortBuffer buffer;
-        final AtomicBoolean alreadyCleaned = new AtomicBoolean(false);
-
-        ShortBufferSnapshot(int n2size) {
-            buffer = n2size != 0 ? BufferUtils.createShortBuffer(n2size) : null;
+    public class ShortBufferSnapshot extends BufferSnapshotView {
+        ShortBufferSnapshot(BufferSnapshot snapshot) {
+            super(snapshot);
+            if (snapshot.shortView != null) {
+                snapshot.shortView.limit(snapshot.buffer.remaining() / Short.BYTES);
+            }
         }
 
-        @Override
-        public void release() {
-            if (buffer != null && alreadyCleaned.compareAndSet(false, true)) {
-                BufferPool.bufferPool.shortPool.put(buffer.capacity(), this);
+        public ShortBuffer buffer() {
+            return snapshot.shortView;
+        }
+    }
+
+    public class IntBufferSnapshot extends BufferSnapshotView {
+        IntBufferSnapshot(BufferSnapshot snapshot) {
+            super(snapshot);
+            if (snapshot.intView != null) {
+                snapshot.intView.limit(snapshot.buffer.remaining() / Integer.BYTES);
             }
+        }
+
+        public IntBuffer buffer() {
+            return snapshot.intView;
+        }
+    }
+
+    public class FloatBufferSnapshot extends BufferSnapshotView {
+        FloatBufferSnapshot(BufferSnapshot snapshot) {
+            super(snapshot);
+            if (snapshot.intView != null) {
+                snapshot.floatView.limit(snapshot.buffer.remaining() / Float.BYTES);
+            }
+        }
+
+        public FloatBuffer buffer() {
+            return snapshot.floatView;
+        }
+    }
+
+    public class DoubleBufferSnapshot extends BufferSnapshotView {
+        DoubleBufferSnapshot(BufferSnapshot snapshot) {
+            super(snapshot);
+            if (snapshot.doubleView != null) {
+                snapshot.doubleView.limit(snapshot.buffer.remaining() / Double.BYTES);
+            }
+        }
+
+        public DoubleBuffer buffer() {
+            return snapshot.doubleView;
         }
     }
 }

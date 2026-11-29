@@ -38,7 +38,7 @@ public class GL40 {
         record glUniformSubroutinesu(int shadertype, IntBufferSnapshot indices) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL40.glUniformSubroutinesu(shadertype, indices.buffer);
+                org.lwjgl.opengl.GL40.glUniformSubroutinesu(shadertype, indices.buffer());
                 indices.release();
             }
         }
