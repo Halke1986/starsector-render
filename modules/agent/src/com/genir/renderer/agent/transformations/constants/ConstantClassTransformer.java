@@ -111,8 +111,10 @@ public class ConstantClassTransformer implements ClassFileTransformer {
             // Do not replace OpenGL calls in VOpt, as it does run directly on rendering thread.
             return null;
 
-        } else if (name.contains("FSD_PlatingHitRenderer") || name.contains("FSD_CocxisDrivePlatingRenderer")) {
-            // Workaround for FarsightDrive async stall on repeated glGetError calls.
+        } else if (name.contains("FSD_PlatingHitRenderer") || name.contains("FSD_CocxisDrivePlatingRenderer")
+                || name.equals("com.dillon.starsectormarines.render2d.GlErrors")) {
+            // Workaround for async stall on repeated glGetError calls.
+            // In case of starsectormarines, the approach is not ideal, as the mod would handle some of the errors.
             return new ConstantReplacer(transformations.opengl,
                     Map.ofEntries(entry("glGetError", "glDrainErrors")));
 
