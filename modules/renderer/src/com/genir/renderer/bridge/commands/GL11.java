@@ -19,7 +19,7 @@ import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 
-import static com.genir.renderer.bridge.context.BufferUtil.putIfPossible;
+import static com.genir.renderer.BufferUtil.putIfPossible;
 
 public class GL11 {
     /**
@@ -1360,17 +1360,22 @@ public class GL11 {
         switch (pname) {
             case org.lwjgl.opengl.GL11.GL_VIEWPORT:
                 AttribState.Box viewport = context.attribTracker.getViewport();
-                putIfPossible(outBuffer, viewport.x());
-                putIfPossible(outBuffer, viewport.y());
-                putIfPossible(outBuffer, viewport.width());
-                putIfPossible(outBuffer, viewport.height());
+                putIfPossible(outBuffer,
+                        viewport.x(),
+                        viewport.y(),
+                        viewport.width(),
+                        viewport.height()
+                );
                 return;
+
             case org.lwjgl.opengl.GL11.GL_SCISSOR_BOX:
                 AttribState.Box scissorBox = context.attribTracker.getScissorBox();
-                putIfPossible(outBuffer, scissorBox.x());
-                putIfPossible(outBuffer, scissorBox.y());
-                putIfPossible(outBuffer, scissorBox.width());
-                putIfPossible(outBuffer, scissorBox.height());
+                putIfPossible(outBuffer,
+                        scissorBox.x(),
+                        scissorBox.y(),
+                        scissorBox.width(),
+                        scissorBox.height()
+                );
                 return;
 
             default:
