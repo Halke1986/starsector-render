@@ -158,9 +158,7 @@ public class VertexInterceptor {
 
         // Prepare vertex scratchpad.
         int offset = cachedVertices * STRIDE;
-        while (vertexScratchpad.length <= offset + STRIDE) {
-            vertexScratchpad = Arrays.copyOf(vertexScratchpad, vertexScratchpad.length * 2);
-        }
+        resizeVertexScratchpad(cachedVertices + 1);
 
         // Vertex.
         vertexScratchpad[offset + 0] = xt;
@@ -206,11 +204,14 @@ public class VertexInterceptor {
     //
 
     public float[] borrowVertexScratchpad(int vertices) {
-        while (vertexScratchpad.length <= vertices * STRIDE) {
+        resizeVertexScratchpad(vertices);
+        return vertexScratchpad;
+    }
+
+    private void resizeVertexScratchpad(int vertices) {
+        while (vertexScratchpad.length < vertices * STRIDE) {
             vertexScratchpad = Arrays.copyOf(vertexScratchpad, vertexScratchpad.length * 2);
         }
-
-        return vertexScratchpad;
     }
 
     public void drawExternalArray(int mode, float[] externalScratchpad, int vertexCount, int flags) {
@@ -241,8 +242,8 @@ public class VertexInterceptor {
 
         boolean wasResized = false;
         int capacityRequired = count * STRIDE;
-        if (primaryVertexPointer.capacity() < capacityRequired) {
-            primaryVertexPointer = BufferUtils.createFloatBuffer(capacityRequired);
+        while (primaryVertexPointer.capacity() < capacityRequired) {
+            primaryVertexPointer = BufferUtil.createFloatBuffer(primaryVertexPointer.capacity() * 2);
             wasResized = true;
         }
 

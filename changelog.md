@@ -1,3 +1,5 @@
+- Fixed an issue that could lead to excessive native memory allocation when rendering particles. Reported by Newbosauras.
+
 v1.0.5
 
 - Added compatibility with Starsector Marines. Incompatibility reported by Dokuro.
