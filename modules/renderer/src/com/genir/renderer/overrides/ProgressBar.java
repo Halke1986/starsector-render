@@ -1,7 +1,7 @@
 package com.genir.renderer.overrides;
 
+import com.genir.renderer.BufferUtil;
 import com.genir.renderer.bridge.commands.Display;
-import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
@@ -96,7 +96,7 @@ public class ProgressBar {
 
         // Save viewport and matrix mode.
         final int matrixMode = com.genir.renderer.bridge.commands.GL11.glGetInteger(GL11.GL_MATRIX_MODE);
-        final IntBuffer viewport = BufferUtils.createIntBuffer(16);
+        final IntBuffer viewport = BufferUtil.createIntBuffer(16);
         com.genir.renderer.bridge.commands.GL11.glGetInteger(GL11.GL_VIEWPORT, viewport);
         com.genir.renderer.bridge.commands.GL11.glViewport(0, 0, width, height);
 

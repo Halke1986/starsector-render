@@ -1,5 +1,6 @@
 package com.genir.renderer.debug;
 
+import com.genir.renderer.BufferUtil;
 import org.apache.log4j.Logger;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.input.Keyboard;
@@ -142,7 +143,7 @@ public class Debug {
 
     public static Matrix3f loadModelMatrix() {
         // 1) Allocate a direct FloatBuffer for 16 floats (once, e.g. static field)
-        FloatBuffer projBuf = BufferUtils.createFloatBuffer(16);
+        FloatBuffer projBuf = BufferUtil.createFloatBuffer(16);
 
         // 2) Ask OpenGL to write the current projection matrix into it
         GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, projBuf);
@@ -171,7 +172,7 @@ public class Debug {
 
     public static void logMatrix(int pname) {
         // 1) Allocate a direct FloatBuffer for 16 floats (once, e.g. static field)
-        FloatBuffer projBuf = BufferUtils.createFloatBuffer(16);
+        FloatBuffer projBuf = BufferUtil.createFloatBuffer(16);
 
         // 2) Ask OpenGL to write the current projection matrix into it
         GL11.glGetFloat(pname, projBuf);
@@ -198,7 +199,7 @@ public class Debug {
 
     public static void logViewport() {
         // Allocate a direct IntBuffer of size 4 (once, e.g. as a static field)
-        IntBuffer vp = BufferUtils.createIntBuffer(16);
+        IntBuffer vp = BufferUtil.createIntBuffer(16);
 
         // Ask OpenGL to write the current viewport into that buffer
         GL11.glGetInteger(GL11.GL_VIEWPORT, vp);

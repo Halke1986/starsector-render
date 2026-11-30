@@ -1,10 +1,10 @@
 package com.genir.renderer.bridge.context.stall;
 
+import com.genir.renderer.BufferUtil;
 import com.genir.renderer.bridge.context.Context;
 import com.genir.renderer.bridge.context.Executor;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.debug.Assert;
-import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.*;
 
 import java.nio.IntBuffer;
@@ -159,7 +159,7 @@ public class AttribTracker {
         record AttribTracker$assertViewport(AttribState.Box expected) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                IntBuffer actual = BufferUtils.createIntBuffer(16);
+                IntBuffer actual = BufferUtil.createIntBuffer(16);
                 org.lwjgl.opengl.GL11.glGetInteger(GL11.GL_VIEWPORT, actual);
 
                 Assert.glValue(expected.x(), actual.get(), this);
@@ -178,7 +178,7 @@ public class AttribTracker {
         record AttribTracker$assertScissorBox(AttribState.Box expected) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                IntBuffer actual = BufferUtils.createIntBuffer(16);
+                IntBuffer actual = BufferUtil.createIntBuffer(16);
                 org.lwjgl.opengl.GL11.glGetInteger(GL11.GL_SCISSOR_BOX, actual);
 
                 Assert.glValue(expected.x(), actual.get(), this);

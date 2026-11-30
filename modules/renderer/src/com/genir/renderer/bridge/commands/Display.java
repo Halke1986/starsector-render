@@ -15,6 +15,27 @@ import org.lwjgl.opengl.PixelFormat;
 import java.nio.ByteBuffer;
 
 public class Display {
+    public static void update(boolean processMessages) {
+        record Display$update(boolean processMessages) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                context.update();
+
+                long start = System.nanoTime();
+                org.lwjgl.opengl.Display.update(processMessages);
+
+                if (context.renderingProfilerFrame != null) {
+                    context.renderingProfilerFrame.addNSwapTime(System.nanoTime() - start);
+                }
+            }
+        }
+
+        final Context context = ContextManager.getThreadContext();
+        context.updateClient();
+        context.exec.execute(new Display$update(processMessages));
+        context.exec.swapFramesAndSync();
+    }
+
     public static void create(PixelFormat pixel_format) {
         record Display$create(PixelFormat pixel_format) implements GLCommand {
             @Override
@@ -45,27 +66,6 @@ public class Display {
 
         final Context context = ContextManager.removeMainContext();
         context.exec.wait(new Display$destroy());
-    }
-
-    public static void update(boolean processMessages) {
-        record Display$update(boolean processMessages) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                context.update();
-
-                long start = System.nanoTime();
-                org.lwjgl.opengl.Display.update(processMessages);
-
-                if (context.renderingProfilerFrame != null) {
-                    context.renderingProfilerFrame.addNSwapTime(System.nanoTime() - start);
-                }
-            }
-        }
-
-        final Context context = ContextManager.getThreadContext();
-        context.updateClient();
-        context.exec.execute(new Display$update(processMessages));
-        context.exec.swapFramesAndSync();
     }
 
     public static void update() {

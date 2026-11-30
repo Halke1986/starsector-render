@@ -6,8 +6,8 @@ import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.debug.Assert;
 import com.genir.renderer.debug.Profiler;
-import com.genir.renderer.debug.samplers.SamplerRunner;
 import com.genir.renderer.debug.Watchdog;
+import com.genir.renderer.debug.samplers.SamplerRunner;
 import org.lwjgl.opengl.DisplayMode;
 
 public class Sync {

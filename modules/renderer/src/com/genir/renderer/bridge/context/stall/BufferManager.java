@@ -1,6 +1,6 @@
 package com.genir.renderer.bridge.context.stall;
 
-import org.lwjgl.BufferUtils;
+import com.genir.renderer.BufferUtil;
 
 import java.nio.ByteBuffer;
 import java.util.HashMap;
@@ -47,7 +47,7 @@ public class BufferManager {
             return null;
         }
 
-        binding.range = BufferUtils.createByteBuffer((int) length);
+        binding.range = BufferUtil.createByteBuffer((int) length);
         binding.offset = offset;
 
         return binding.range;

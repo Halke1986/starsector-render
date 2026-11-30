@@ -1,6 +1,6 @@
 package com.genir.renderer.overrides.loading;
 
-import org.lwjgl.BufferUtils;
+import com.genir.renderer.BufferUtil;
 import org.lwjgl.openal.AL10;
 import sound.OggLoader;
 import sound.SoundBuffer;
@@ -114,7 +114,7 @@ public class SoundLoader {
 
             // OpenAL buffer creation is done on worker threads intentionally.
             // This assumes the OpenAL context is current/usable on these threads.
-            IntBuffer alData = BufferUtils.createIntBuffer(1);
+            IntBuffer alData = BufferUtil.createIntBuffer(1);
             int format = soundBuffer.SoundBuffer_channels > 1 ? AL10.AL_FORMAT_STEREO16 : AL10.AL_FORMAT_MONO16;
             AL10.alGenBuffers(alData);
             AL10.alBufferData(alData.get(0), format, soundBuffer.SoundBuffer_buffer, soundBuffer.SoundBuffer_freq);

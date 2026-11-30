@@ -1,6 +1,6 @@
 package com.genir.renderer.overrides.loading.textures;
 
-import org.lwjgl.BufferUtils;
+import com.genir.renderer.BufferUtil;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.*;
@@ -35,7 +35,7 @@ public class TextureBuilder {
 
         int channels = image.getColorModel().hasAlpha() ? 4 : 3;
 
-        texData.buffer = BufferUtils.createByteBuffer(texData.width * texData.height * channels);
+        texData.buffer = BufferUtil.createByteBuffer(texData.width * texData.height * channels);
         texData.buffer.position(0);
         texData.buffer.limit(texData.buffer.capacity());
 

@@ -1,6 +1,6 @@
 package com.genir.renderer.bridge.context;
 
-import org.lwjgl.BufferUtils;
+import com.genir.renderer.BufferUtil;
 import org.lwjgl.opengl.GL11;
 
 import java.nio.FloatBuffer;
@@ -14,7 +14,7 @@ public class MatrixManager {
     private boolean cpuMode = true;
 
     // Allocation avoidance.
-    private final FloatBuffer matrixBuffer = BufferUtils.createFloatBuffer(16);
+    private final FloatBuffer matrixBuffer = BufferUtil.createFloatBuffer(16);
     private final float[] matrixArray = new float[16];
     protected final Matrix identity = new Matrix();
 

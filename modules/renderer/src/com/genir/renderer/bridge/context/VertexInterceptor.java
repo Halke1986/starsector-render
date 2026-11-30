@@ -1,7 +1,7 @@
 package com.genir.renderer.bridge.context;
 
+import com.genir.renderer.BufferUtil;
 import com.genir.renderer.debug.Assert;
-import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL15;
@@ -58,7 +58,7 @@ public class VertexInterceptor {
 
     // Draw buffers.
     private float[] vertexScratchpad = new float[STRIDE];
-    private FloatBuffer primaryVertexPointer = BufferUtils.createFloatBuffer(STRIDE);
+    private FloatBuffer primaryVertexPointer = BufferUtil.createFloatBuffer(STRIDE);
 
     public VertexInterceptor(AttribManager attribManager, MatrixManager matrixManager) {
         this.attribManager = attribManager;

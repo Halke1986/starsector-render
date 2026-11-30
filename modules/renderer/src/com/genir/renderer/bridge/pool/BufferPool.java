@@ -1,6 +1,6 @@
 package com.genir.renderer.bridge.pool;
 
-import org.lwjgl.BufferUtils;
+import com.genir.renderer.BufferUtil;
 
 import java.nio.*;
 
@@ -70,6 +70,6 @@ public class BufferPool extends IndexedPool {
 
     @Override
     protected Object newElem(int n2size) {
-        return new BufferSnapshot(BufferUtils.createByteBuffer(n2size), this);
+        return new BufferSnapshot(BufferUtil.createByteBuffer(n2size), this);
     }
 }
