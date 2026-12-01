@@ -22,7 +22,7 @@ public class Sphere extends Quadric {
         record Sphere$draw(float radius, int slices, int stacks) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                context.matrixManager.setGPUMode();
+                boolean prevMatrixCPUMode = context.matrixManager.setCPUMode(false);
 
                 org.lwjgl.opengl.GL11.glEnable(GL11.GL_NORMALIZE);
                 org.lwjgl.opengl.GL11.glPushMatrix();
@@ -41,7 +41,7 @@ public class Sphere extends Quadric {
                 org.lwjgl.opengl.GL11.glPopMatrix();
                 org.lwjgl.opengl.GL11.glDisable(GL11.GL_NORMALIZE);
 
-                context.matrixManager.setCPUMode();
+                context.matrixManager.setCPUMode(prevMatrixCPUMode);
             }
 
             public static float[] build(int slices, int stacks) {

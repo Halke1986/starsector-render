@@ -179,14 +179,14 @@ public class ClientArrayManager {
         // into model space, since the model matrix can change every time the array is drawn.
         // Applying the transformation on the GPU avoids repeatedly un-packing the array,
         // transforming vertices on the CPU, and re-packing the data for each draw call.
-        matrixManager.setGPUMode();
+        boolean prevMatrixCPUMode = matrixManager.setCPUMode(false);
 
         // Draw.
         attribManager.applyDrawAttribs();
         drawArraysCommand.run();
 
         // Move model transformation back to CPU.
-        matrixManager.setCPUMode();
+        matrixManager.setCPUMode(prevMatrixCPUMode);
 
         if (restoreSnapshot) {
             org.lwjgl.opengl.GL11.glPopClientAttrib();

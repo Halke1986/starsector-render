@@ -108,14 +108,14 @@ public class FontRendererImpl {
     private record FontRendererImpl$render(TextGeometry geometry) implements GLCommand {
         @Override
         public void run(Context context, float[] args, int argsOffset) {
-            context.matrixManager.setGPUMode();
+            boolean prevMatrixCPUMode = context.matrixManager.setCPUMode(false);
 
             context.attribManager.applyDrawAttribs();
 
             int flags = VertexInterceptor.VERTEX_FLAG | VertexInterceptor.COLOR_FLAG | VertexInterceptor.TEX0_FLAG;
             context.vertexInterceptor.drawExternalArray(GL11.GL_QUADS, geometry.vertexScratchpad(), geometry.glyphsNum() * 4, flags);
 
-            context.matrixManager.setCPUMode();
+            context.matrixManager.setCPUMode(prevMatrixCPUMode);
         }
     }
 }

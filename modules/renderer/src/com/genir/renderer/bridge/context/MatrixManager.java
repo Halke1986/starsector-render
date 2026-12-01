@@ -22,26 +22,19 @@ public class MatrixManager {
         this.identity.glLoadIdentity();
     }
 
-    public void setCPUMode() {
-        if (cpuMode) {
-            return;
+    public boolean setCPUMode(boolean enable) {
+        boolean wasEnabled = cpuMode;
+
+        if (enable) {
+            setCPUMode();
+        } else {
+            setGPUMode();
         }
 
-        if (matrixMode != GL11.GL_MODELVIEW) {
-            org.lwjgl.opengl.GL11.glMatrixMode(GL11.GL_MODELVIEW);
-        }
-
-        // Disable GPU model view transformation.
-        org.lwjgl.opengl.GL11.glLoadIdentity();
-
-        if (matrixMode != GL11.GL_MODELVIEW) {
-            org.lwjgl.opengl.GL11.glMatrixMode(matrixMode);
-        }
-
-        cpuMode = true;
+        return wasEnabled;
     }
 
-    public void setGPUMode() {
+    private void setGPUMode() {
         if (!cpuMode) {
             return;
         }
@@ -60,6 +53,25 @@ public class MatrixManager {
         }
 
         cpuMode = false;
+    }
+
+    private void setCPUMode() {
+        if (cpuMode) {
+            return;
+        }
+
+        if (matrixMode != GL11.GL_MODELVIEW) {
+            org.lwjgl.opengl.GL11.glMatrixMode(GL11.GL_MODELVIEW);
+        }
+
+        // Disable GPU model view transformation.
+        org.lwjgl.opengl.GL11.glLoadIdentity();
+
+        if (matrixMode != GL11.GL_MODELVIEW) {
+            org.lwjgl.opengl.GL11.glMatrixMode(matrixMode);
+        }
+
+        cpuMode = true;
     }
 
     public Matrix getCPUModelView() {

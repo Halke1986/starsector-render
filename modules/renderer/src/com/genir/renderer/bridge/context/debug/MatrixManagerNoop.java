@@ -11,11 +11,8 @@ public class MatrixManagerNoop extends MatrixManager {
     }
 
     @Override
-    public void setCPUMode() {
-    }
-
-    @Override
-    public void setGPUMode() {
+    public boolean setCPUMode(boolean enable) {
+        return false;
     }
 
     @Override
