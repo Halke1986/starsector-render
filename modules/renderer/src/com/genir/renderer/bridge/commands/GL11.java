@@ -261,6 +261,7 @@ public class GL11 {
 
         final Context context = ContextManager.getThreadContext();
         context.clientArrayManager.glEnableClientState(cap);
+        context.exec.execute(new glEnableClientState(cap));
     }
 
     public static void glDisableClientState(int cap) {
@@ -274,6 +275,7 @@ public class GL11 {
 
         final Context context = ContextManager.getThreadContext();
         context.clientArrayManager.glDisableClientState(cap);
+        context.exec.execute(new glDisableClientState(cap));
     }
 
     public static void glPushClientAttrib(int mask) {

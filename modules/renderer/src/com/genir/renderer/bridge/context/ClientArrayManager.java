@@ -1,6 +1,8 @@
 package com.genir.renderer.bridge.context;
 
-import com.genir.renderer.bridge.context.array.*;
+import com.genir.renderer.bridge.context.array.ArrayPointer;
+import com.genir.renderer.bridge.context.array.ArraySnapshot;
+import com.genir.renderer.bridge.context.array.ArraysSnapshot;
 import com.genir.renderer.debug.Assert;
 import org.lwjgl.opengl.GL11;
 
@@ -125,9 +127,11 @@ public class ClientArrayManager {
             case GL11.GL_VERTEX_ARRAY:
                 state.enableVertexArray = value;
                 break;
+
             case GL11.GL_TEXTURE_COORD_ARRAY:
                 state.enableTexCoordArray = value;
                 break;
+
             case GL11.GL_COLOR_ARRAY:
                 state.enableColorArray = value;
                 break;
@@ -141,11 +145,34 @@ public class ClientArrayManager {
     public void drawRecordedArrays(Runnable drawArraysCommand, ArraysSnapshot snapshot) {
         vertexInterceptor.yieldClientState();
 
-        org.lwjgl.opengl.GL11.glPushClientAttrib(GL11.GL_CLIENT_VERTEX_ARRAY_BIT);
+        // Define color if case GL_COLOR_ARRAY is disabled.
+        org.lwjgl.opengl.GL11.glColor4f(red, green, blue, alpha);
 
-        restoreVertexSnapshot(snapshot.vertex());
-        restoreTextureSnapshot(snapshot.texCoord());
-        restoreColorSnapshot(snapshot.color());
+        ArraySnapshot vertex = snapshot.vertex();
+        ArraySnapshot texCoord = snapshot.texCoord();
+        ArraySnapshot color = snapshot.color();
+
+        boolean restoreVertex = vertex != null && vertex.pointer() != null;
+        boolean restoreTexCoord = texCoord != null && texCoord.pointer() != null;
+        boolean restoreColor = color != null && color.pointer() != null;
+        boolean restoreSnapshot = restoreVertex || restoreTexCoord || restoreColor;
+
+        // Restore existing pointers, unless they are stored in GL buffer.
+        if (restoreSnapshot) {
+            org.lwjgl.opengl.GL11.glPushClientAttrib(GL11.GL_CLIENT_VERTEX_ARRAY_BIT);
+
+            if (restoreVertex) {
+                org.lwjgl.opengl.GL11.glVertexPointer(vertex.size(), vertex.type(), vertex.stride(), vertex.pointer().buffer());
+            }
+
+            if (restoreTexCoord) {
+                org.lwjgl.opengl.GL11.glTexCoordPointer(texCoord.size(), texCoord.type(), texCoord.stride(), texCoord.pointer().buffer());
+            }
+
+            if (restoreColor) {
+                org.lwjgl.opengl.GL11.glColorPointer(color.size(), color.type(), color.stride(), color.pointer().buffer());
+            }
+        }
 
         // Move model transformation from CPU to GPU.
         // The vertex array is stored in object/local space rather than pre-transformed
@@ -161,50 +188,8 @@ public class ClientArrayManager {
         // Move model transformation back to CPU.
         matrixManager.setCPUMode();
 
-        org.lwjgl.opengl.GL11.glPopClientAttrib();
-    }
-
-    private void restoreVertexSnapshot(ArraySnapshot snapshot) {
-        if (snapshot == null) {
-            org.lwjgl.opengl.GL11.glDisableClientState(GL11.GL_VERTEX_ARRAY);
-            return;
-        }
-
-        org.lwjgl.opengl.GL11.glEnableClientState(GL11.GL_VERTEX_ARRAY);
-
-        // Restore array pointer, unless it's stored in GL buffer.
-        if (snapshot.pointer() != null) {
-            org.lwjgl.opengl.GL11.glVertexPointer(snapshot.size(), snapshot.type(), snapshot.stride(), snapshot.pointer().buffer());
-        }
-    }
-
-    private void restoreTextureSnapshot(ArraySnapshot snapshot) {
-        if (snapshot == null) {
-            org.lwjgl.opengl.GL11.glDisableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
-            return;
-        }
-
-        org.lwjgl.opengl.GL11.glEnableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
-
-        // Restore array pointer, unless it's stored in GL buffer.
-        if (snapshot.pointer() != null) {
-            org.lwjgl.opengl.GL11.glTexCoordPointer(snapshot.size(), snapshot.type(), snapshot.stride(), snapshot.pointer().buffer());
-        }
-    }
-
-    private void restoreColorSnapshot(ArraySnapshot snapshot) {
-        if (snapshot == null) {
-            // Define color if GL_COLOR_ARRAY is disabled.
-            org.lwjgl.opengl.GL11.glColor4f(red, green, blue, alpha);
-            org.lwjgl.opengl.GL11.glDisableClientState(GL11.GL_COLOR_ARRAY);
-            return;
-        }
-
-        org.lwjgl.opengl.GL11.glEnableClientState(GL11.GL_COLOR_ARRAY);
-
-        // Restore array pointer, unless it's stored in GL buffer.
-        if (snapshot.pointer() != null) {
-            org.lwjgl.opengl.GL11.glColorPointer(snapshot.size(), snapshot.type(), snapshot.stride(), snapshot.pointer().buffer());
+        if (restoreSnapshot) {
+            org.lwjgl.opengl.GL11.glPopClientAttrib();
         }
     }
 
