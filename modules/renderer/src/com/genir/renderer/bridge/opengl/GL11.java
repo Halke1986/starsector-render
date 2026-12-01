@@ -116,15 +116,16 @@ public final class GL11 {
     }
 
     public static void glColorPointer(int size, int stride, DoubleBuffer pointer) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glColorPointer(int, int, DoubleBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glColorPointer(size, org.lwjgl.opengl.GL11.GL_DOUBLE, stride, pointer);
     }
 
     public static void glColorPointer(int size, int stride, FloatBuffer pointer) {
-        com.genir.renderer.bridge.commands.GL11.glColorPointer(size, stride, pointer);
+        com.genir.renderer.bridge.commands.GL11.glColorPointer(size, org.lwjgl.opengl.GL11.GL_FLOAT, stride, pointer);
     }
 
     public static void glColorPointer(int size, boolean unsigned, int stride, ByteBuffer pointer) {
-        com.genir.renderer.bridge.commands.GL11.glColorPointer(size, unsigned, stride, pointer);
+        int type = unsigned ? org.lwjgl.opengl.GL11.GL_UNSIGNED_BYTE : org.lwjgl.opengl.GL11.GL_BYTE;
+        com.genir.renderer.bridge.commands.GL11.glColorPointer(size, type, stride, pointer);
     }
 
     public static void glColorPointer(int size, int type, int stride, long pointer_buffer_offset) {
@@ -984,19 +985,19 @@ public final class GL11 {
     }
 
     public static void glVertexPointer(int size, int stride, DoubleBuffer pointer) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glVertexPointer(int, int, DoubleBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glVertexPointer(size, org.lwjgl.opengl.GL11.GL_DOUBLE, stride, pointer);
     }
 
     public static void glVertexPointer(int size, int stride, FloatBuffer pointer) {
-        com.genir.renderer.bridge.commands.GL11.glVertexPointer(size, stride, pointer);
+        com.genir.renderer.bridge.commands.GL11.glVertexPointer(size, org.lwjgl.opengl.GL11.GL_FLOAT, stride, pointer);
     }
 
     public static void glVertexPointer(int size, int stride, IntBuffer pointer) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glVertexPointer(int, int, IntBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glVertexPointer(size, org.lwjgl.opengl.GL11.GL_INT, stride, pointer);
     }
 
     public static void glVertexPointer(int size, int stride, ShortBuffer pointer) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glVertexPointer(int, int, ShortBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glVertexPointer(size, org.lwjgl.opengl.GL11.GL_SHORT, stride, pointer);
     }
 
     public static void glVertexPointer(int size, int type, int stride, long pointer_buffer_offset) {
@@ -1204,19 +1205,19 @@ public final class GL11 {
     }
 
     public static void glTexCoordPointer(int size, int stride, DoubleBuffer pointer) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glTexCoordPointer(int, int, DoubleBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glTexCoordPointer(size, org.lwjgl.opengl.GL11.GL_DOUBLE, stride, pointer);
     }
 
     public static void glTexCoordPointer(int size, int stride, FloatBuffer pointer) {
-        com.genir.renderer.bridge.commands.GL11.glTexCoordPointer(size, stride, pointer);
+        com.genir.renderer.bridge.commands.GL11.glTexCoordPointer(size, org.lwjgl.opengl.GL11.GL_FLOAT, stride, pointer);
     }
 
     public static void glTexCoordPointer(int size, int stride, IntBuffer pointer) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glTexCoordPointer(int, int, IntBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glTexCoordPointer(size, org.lwjgl.opengl.GL11.GL_INT, stride, pointer);
     }
 
     public static void glTexCoordPointer(int size, int stride, ShortBuffer pointer) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glTexCoordPointer(int, int, ShortBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glTexCoordPointer(size, org.lwjgl.opengl.GL11.GL_SHORT, stride, pointer);
     }
 
     public static void glTexCoordPointer(int size, int type, int stride, long pointer_buffer_offset) {
@@ -1224,7 +1225,7 @@ public final class GL11 {
     }
 
     public static void glTexCoordPointer(int size, int type, int stride, ByteBuffer pointer) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glTexCoordPointer(int, int, int, ByteBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glTexCoordPointer(size, type, stride, pointer);
     }
 
     public static void glTexCoord1f(float s) {

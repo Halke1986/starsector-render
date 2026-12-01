@@ -4,8 +4,7 @@ import com.genir.renderer.bridge.context.array.*;
 import com.genir.renderer.debug.Assert;
 import org.lwjgl.opengl.GL11;
 
-import java.nio.ByteBuffer;
-import java.nio.FloatBuffer;
+import java.nio.Buffer;
 import java.util.Stack;
 
 public class ClientArrayManager {
@@ -42,35 +41,6 @@ public class ClientArrayManager {
                 state.enableVertexArray ? state.vertexPointer.makeSnapshot() : null,
                 state.enableTexCoordArray ? state.texCoordPointer.makeSnapshot() : null,
                 state.enableColorArray ? state.colorPointer.makeSnapshot() : null);
-    }
-
-    public void assertArrayPointersCapacity(int first, int count) {
-        int required = first + count;
-
-        if (first < 0) {
-            throw new AssertionError("Invalid draw range: first=" + first);
-        }
-
-        if (state.enableVertexArray) {
-            int capacity = state.vertexPointer.getCapacity();
-            if (capacity != -1 && capacity < required) {
-                throw new AssertionError("Insufficient vertex array size: " + capacity + "<" + required);
-            }
-        }
-
-        if (state.enableTexCoordArray) {
-            int capacity = state.texCoordPointer.getCapacity();
-            if (capacity != -1 && capacity < required) {
-                throw new AssertionError("Insufficient texture array size: " + capacity + "<" + required);
-            }
-        }
-
-        if (state.enableColorArray) {
-            int capacity = state.colorPointer.getCapacity();
-            if (capacity != -1 && capacity < required) {
-                throw new AssertionError("Insufficient color array size: " + capacity + "<" + required);
-            }
-        }
     }
 
     //
@@ -117,58 +87,37 @@ public class ClientArrayManager {
         setState(cap, false);
     }
 
-    public void glColorPointer(int size, int type, int stride, ByteBuffer pointer) {
+    public void glColorPointer(int size, int type, int stride, Buffer pointer) {
         Assert.supported(stride, 0, "glColorPointer$stride");
         Assert.supported(pointer.position(), 0, "glColorPointer$position");
 
-        state.colorPointer = new ArrayPointerByte(size, type, stride, pointer);
+        state.colorPointer = new ArrayPointer(size, type, stride, pointer);
     }
 
-    public void glColorPointer(int size, int type, int stride, FloatBuffer pointer) {
-        Assert.supported(stride, 0, "glColorPointer$stride");
-        Assert.supported(pointer.position(), 0, "glColorPointer$position");
-
-        state.colorPointer = new ArrayPointerFloat(size, type, stride, pointer);
-    }
-
-    public void glTexCoordPointer(int size, int type, int stride, ByteBuffer pointer) {
+    public void glTexCoordPointer(int size, int type, int stride, Buffer pointer) {
         Assert.supported(stride, 0, "glTexCoordPointer$stride");
         Assert.supported(pointer.position(), 0, "glTexCoordPointer$position");
 
-        state.texCoordPointer = new ArrayPointerByte(size, type, stride, pointer);
+        state.texCoordPointer = new ArrayPointer(size, type, stride, pointer);
     }
 
-    public void glTexCoordPointer(int size, int type, int stride, FloatBuffer pointer) {
-        Assert.supported(stride, 0, "glTexCoordPointer$stride");
-        Assert.supported(pointer.position(), 0, "glTexCoordPointer$position");
-
-        state.texCoordPointer = new ArrayPointerFloat(size, type, stride, pointer);
-    }
-
-    public void glVertexPointer(int size, int type, int stride, ByteBuffer pointer) {
+    public void glVertexPointer(int size, int type, int stride, Buffer pointer) {
         Assert.supported(stride, 0, "glVertexPointer$stride");
         Assert.supported(pointer.position(), 0, "glVertexPointer$position");
 
-        state.vertexPointer = new ArrayPointerByte(size, type, stride, pointer);
-    }
-
-    public void glVertexPointer(int size, int type, int stride, FloatBuffer pointer) {
-        Assert.supported(stride, 0, "glVertexPointer$stride");
-        Assert.supported(pointer.position(), 0, "glVertexPointer$position");
-
-        state.vertexPointer = new ArrayPointerFloat(size, type, stride, pointer);
+        state.vertexPointer = new ArrayPointer(size, type, stride, pointer);
     }
 
     public void glColorPointer(int size, int type, int stride, Long pointer) {
-        state.colorPointer = new ArrayPointerGLBuffer(size, type, stride, pointer);
+        state.colorPointer = new ArrayPointer(size, type, stride, null);
     }
 
     public void glTexCoordPointer(int size, int type, int stride, Long pointer) {
-        state.texCoordPointer = new ArrayPointerGLBuffer(size, type, stride, pointer);
+        state.texCoordPointer = new ArrayPointer(size, type, stride, null);
     }
 
     public void glVertexPointer(int size, int type, int stride, Long pointer) {
-        state.vertexPointer = new ArrayPointerGLBuffer(size, type, stride, pointer);
+        state.vertexPointer = new ArrayPointer(size, type, stride, null);
     }
 
     private void setState(int cap, boolean value) {
@@ -223,9 +172,9 @@ public class ClientArrayManager {
 
         org.lwjgl.opengl.GL11.glEnableClientState(GL11.GL_VERTEX_ARRAY);
 
-        // Restore array snapshot, unless it's stored in GL buffer.
-        if (snapshot.snapshot.buffer() != null) {
-            org.lwjgl.opengl.GL11.glVertexPointer(snapshot.size, snapshot.type, snapshot.stride, snapshot.snapshot.buffer());
+        // Restore array pointer, unless it's stored in GL buffer.
+        if (snapshot.pointer() != null) {
+            org.lwjgl.opengl.GL11.glVertexPointer(snapshot.size(), snapshot.type(), snapshot.stride(), snapshot.pointer().buffer());
         }
     }
 
@@ -237,9 +186,9 @@ public class ClientArrayManager {
 
         org.lwjgl.opengl.GL11.glEnableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
 
-        // Restore array snapshot, unless it's stored in GL buffer.
-        if (snapshot.snapshot.buffer() != null) {
-            org.lwjgl.opengl.GL11.glTexCoordPointer(snapshot.size, snapshot.type, snapshot.stride, snapshot.snapshot.buffer());
+        // Restore array pointer, unless it's stored in GL buffer.
+        if (snapshot.pointer() != null) {
+            org.lwjgl.opengl.GL11.glTexCoordPointer(snapshot.size(), snapshot.type(), snapshot.stride(), snapshot.pointer().buffer());
         }
     }
 
@@ -253,9 +202,9 @@ public class ClientArrayManager {
 
         org.lwjgl.opengl.GL11.glEnableClientState(GL11.GL_COLOR_ARRAY);
 
-        // Restore array snapshot, unless it's stored in GL buffer.
-        if (snapshot.snapshot.buffer() != null) {
-            org.lwjgl.opengl.GL11.glColorPointer(snapshot.size, snapshot.type, snapshot.stride, snapshot.snapshot.buffer());
+        // Restore array pointer, unless it's stored in GL buffer.
+        if (snapshot.pointer() != null) {
+            org.lwjgl.opengl.GL11.glColorPointer(snapshot.size(), snapshot.type(), snapshot.stride(), snapshot.pointer().buffer());
         }
     }
 

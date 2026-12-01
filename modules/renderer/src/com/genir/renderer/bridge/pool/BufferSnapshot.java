@@ -71,4 +71,9 @@ public class BufferSnapshot implements Releasable {
             parent.put(buffer.capacity(), this);
         }
     }
+
+    @Override
+    public String toString() {
+        return buffer.toString();
+    }
 }

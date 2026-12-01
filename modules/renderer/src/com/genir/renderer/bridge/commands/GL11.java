@@ -290,35 +290,19 @@ public class GL11 {
         context.exec.execute(new glPopClientAttrib());
     }
 
-    public static void glVertexPointer(int size, int stride, FloatBuffer pointer) {
+    public static void glVertexPointer(int size, int type, int stride, Buffer pointer) {
         final Context context = ContextManager.getThreadContext();
-        context.clientArrayManager.glVertexPointer(size, org.lwjgl.opengl.GL11.GL_FLOAT, stride, pointer);
+        context.clientArrayManager.glVertexPointer(size, type, stride, pointer);
     }
 
-    public static void glVertexPointer(int size, int type, int stride, ByteBuffer pointer) {
-        final Context context = ContextManager.getThreadContext();
-        context.clientArrayManager.glVertexPointer(size, stride, type, pointer);
-    }
-
-    public static void glColorPointer(int size, boolean unsigned, int stride, ByteBuffer pointer) {
-        final Context context = ContextManager.getThreadContext();
-        int type = unsigned ? org.lwjgl.opengl.GL11.GL_UNSIGNED_BYTE : org.lwjgl.opengl.GL11.GL_BYTE;
-        context.clientArrayManager.glColorPointer(size, type, stride, pointer);
-    }
-
-    public static void glColorPointer(int size, int type, int stride, ByteBuffer pointer) {
+    public static void glColorPointer(int size, int type, int stride, Buffer pointer) {
         final Context context = ContextManager.getThreadContext();
         context.clientArrayManager.glColorPointer(size, type, stride, pointer);
     }
 
-    public static void glColorPointer(int size, int stride, FloatBuffer pointer) {
+    public static void glTexCoordPointer(int size, int type, int stride, Buffer pointer) {
         final Context context = ContextManager.getThreadContext();
-        context.clientArrayManager.glColorPointer(size, org.lwjgl.opengl.GL11.GL_FLOAT, stride, pointer);
-    }
-
-    public static void glTexCoordPointer(int size, int stride, FloatBuffer pointer) {
-        final Context context = ContextManager.getThreadContext();
-        context.clientArrayManager.glTexCoordPointer(size, org.lwjgl.opengl.GL11.GL_FLOAT, stride, pointer);
+        context.clientArrayManager.glTexCoordPointer(size, type, stride, pointer);
     }
 
     public static void glTexCoordPointer(int size, int type, int stride, long pointer_buffer_offset) {
@@ -385,12 +369,12 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
+        final ArraysSnapshot snapshot = context.clientArrayManager.makeArrayPointersSnapshot();
 
         // Catch array bounds errors early, before they cause
         // difficult-to-debug driver crashes or visual errors.
-        context.clientArrayManager.assertArrayPointersCapacity(first, count);
+        snapshot.assertPointersCapacity(first, count);
 
-        final ArraysSnapshot snapshot = context.clientArrayManager.makeArrayPointersSnapshot();
         context.exec.execute(new glDrawArrays(mode, first, count, snapshot));
     }
 
