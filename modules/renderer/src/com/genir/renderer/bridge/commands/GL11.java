@@ -251,11 +251,27 @@ public class GL11 {
      * Client attributes.
      */
     public static void glEnableClientState(int cap) {
+        record glEnableClientState(int cap) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                context.vertexInterceptor.yieldClientState();
+                org.lwjgl.opengl.GL11.glEnableClientState(cap);
+            }
+        }
+
         final Context context = ContextManager.getThreadContext();
         context.clientArrayManager.glEnableClientState(cap);
     }
 
     public static void glDisableClientState(int cap) {
+        record glDisableClientState(int cap) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                context.vertexInterceptor.yieldClientState();
+                org.lwjgl.opengl.GL11.glDisableClientState(cap);
+            }
+        }
+
         final Context context = ContextManager.getThreadContext();
         context.clientArrayManager.glDisableClientState(cap);
     }
