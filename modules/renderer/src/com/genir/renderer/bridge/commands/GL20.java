@@ -349,6 +349,10 @@ public class GL20 {
         record glUseProgram(int program) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
+                // On NVIDIA GPUs, keeping the interceptor's client arrays across glUseProgram
+                // can cause textured entities to render as solid colors.
+                context.vertexInterceptor.yieldClientState();
+
                 if (program != 0) {
                     // Performing model view transformation on
                     // CPU may interfere with the shader program.

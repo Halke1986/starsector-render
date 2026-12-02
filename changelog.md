@@ -1,4 +1,5 @@
 - Fixed an issue that could lead to excessive native memory allocation when rendering particles. Reported by Newbosauras.
+- Fixed an issue that could cause textured entities to render as solid colors. Reported by multiple users.
 
 v1.0.5
 
