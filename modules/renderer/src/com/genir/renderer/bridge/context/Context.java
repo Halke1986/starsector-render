@@ -57,13 +57,13 @@ public class Context {
     public final MatrixManager matrixManager = new MatrixManager();
     public final VertexInterceptor vertexInterceptor = new VertexInterceptor(attribManager, matrixManager);
     public final TextureReadManager textureReadManager = new TextureReadManager();
+    public final DrawManager drawManager = new DrawManager(matrixManager, attribManager, vertexInterceptor);
 
     // Infrastructure. Spans main and rendering threads.
     public final StallDetector stallDetector = new StallDetector();
     public final Executor exec = new Executor(this);
     public final StateCache glStateCache = new StateCache();
     public final Renderers renderers = new Renderers();
-    public final ClientArrayManager clientArrayManager = new ClientArrayManager(matrixManager, attribManager, vertexInterceptor);
 
     // Context-local client state. Runs on main thread.
     public final AttribTracker attribTracker = new AttribTracker(exec);

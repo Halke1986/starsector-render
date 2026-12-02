@@ -227,7 +227,7 @@ public class Sprite {
             context.attribManager.glEnable(GL11.GL_BLEND);
             context.attribManager.glBlendFunc(blendSrc, blendDest);
 
-            context.clientArrayManager.glColor4f(r, g, b, a);
+            context.drawManager.glColor4f(r, g, b, a);
             context.vertexInterceptor.glColor4f(r, g, b, a);
 
             context.vertexInterceptor.glBegin(GL11.GL_QUADS);

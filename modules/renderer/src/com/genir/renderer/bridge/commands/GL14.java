@@ -3,6 +3,7 @@ package com.genir.renderer.bridge.commands;
 import com.genir.renderer.bridge.context.Context;
 import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.context.array.ArraysSnapshot;
+import com.genir.renderer.bridge.interfaces.Draw;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.pool.BufferPool;
 import com.genir.renderer.bridge.pool.BufferSnapshot;
@@ -37,23 +38,25 @@ public class GL14 {
     }
 
     public static void glMultiDrawArrays(int mode, IntBuffer piFirst, IntBuffer piCount) {
-        record glMultiDrawArrays(int mode, BufferSnapshot piFirst, BufferSnapshot piCount, ArraysSnapshot snapshot) implements GLCommand {
+        record glMultiDrawArrays(int mode, BufferSnapshot piFirst, BufferSnapshot piCount, ArraysSnapshot snapshot) implements GLCommand, Draw {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                context.clientArrayManager.drawRecordedArrays(this::runDraw, snapshot);
+                context.drawManager.runInExpectedGLState(this);
 
                 piFirst.release();
                 piCount().release();
                 snapshot.release();
             }
 
-            public void runDraw() {
+            public void draw() {
+                snapshot.restore();
                 org.lwjgl.opengl.GL14.glMultiDrawArrays(mode, piFirst.asIntBuffer(), piCount.asIntBuffer());
+                snapshot.cleanup();
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        final ArraysSnapshot snapshot = context.clientArrayManager.makeArrayPointersSnapshot();
+        final ArraysSnapshot snapshot = context.clientAttribTracker.makeArrayPointersSnapshot();
         final BufferSnapshot piFirstSnapshot = BufferPool.bufferPool.snapshot(piFirst);
         final BufferSnapshot piCountSnapshot = BufferPool.bufferPool.snapshot(piCount);
         context.exec.execute(new glMultiDrawArrays(mode, piFirstSnapshot, piCountSnapshot, snapshot));

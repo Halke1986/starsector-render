@@ -7,6 +7,7 @@ import com.genir.renderer.bridge.context.array.ArraysSnapshot;
 import com.genir.renderer.bridge.context.stall.AttribState;
 import com.genir.renderer.bridge.context.stall.ExcessiveSynchronizationException;
 import com.genir.renderer.bridge.interfaces.DebugString;
+import com.genir.renderer.bridge.interfaces.Draw;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.interfaces.GLGetter;
 import com.genir.renderer.bridge.pool.BufferPool;
@@ -99,7 +100,7 @@ public class GL11 {
             float blue = args[argsOffset + 2];
             float alpha = args[argsOffset + 3];
 
-            context.clientArrayManager.glColor4f(red, green, blue, alpha);
+            context.drawManager.glColor4f(red, green, blue, alpha);
             context.vertexInterceptor.glColor4f(red, green, blue, alpha);
         }
 
@@ -260,7 +261,7 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        context.clientArrayManager.glEnableClientState(cap);
+        context.clientAttribTracker.glEnableClientState(cap);
         context.exec.execute(new glEnableClientState(cap));
     }
 
@@ -274,7 +275,7 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        context.clientArrayManager.glDisableClientState(cap);
+        context.clientAttribTracker.glDisableClientState(cap);
         context.exec.execute(new glDisableClientState(cap));
     }
 
@@ -289,7 +290,6 @@ public class GL11 {
 
         final Context context = ContextManager.getThreadContext();
         context.clientAttribTracker.glPushClientAttrib(mask);
-        context.clientArrayManager.glPushClientAttrib(mask);
         context.exec.execute(new glPushClientAttrib(mask));
     }
 
@@ -304,23 +304,22 @@ public class GL11 {
 
         final Context context = ContextManager.getThreadContext();
         context.clientAttribTracker.glPopClientAttrib();
-        context.clientArrayManager.glPopClientAttrib();
         context.exec.execute(new glPopClientAttrib());
     }
 
     public static void glVertexPointer(int size, int type, int stride, Buffer pointer) {
         final Context context = ContextManager.getThreadContext();
-        context.clientArrayManager.glVertexPointer(size, type, stride, pointer);
+        context.clientAttribTracker.glVertexPointer(size, type, stride, pointer);
     }
 
     public static void glColorPointer(int size, int type, int stride, Buffer pointer) {
         final Context context = ContextManager.getThreadContext();
-        context.clientArrayManager.glColorPointer(size, type, stride, pointer);
+        context.clientAttribTracker.glColorPointer(size, type, stride, pointer);
     }
 
     public static void glTexCoordPointer(int size, int type, int stride, Buffer pointer) {
         final Context context = ContextManager.getThreadContext();
-        context.clientArrayManager.glTexCoordPointer(size, type, stride, pointer);
+        context.clientAttribTracker.glTexCoordPointer(size, type, stride, pointer);
     }
 
     public static void glTexCoordPointer(int size, int type, int stride, long pointer_buffer_offset) {
@@ -333,7 +332,7 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        context.clientArrayManager.glTexCoordPointer(size, type, stride, pointer_buffer_offset);
+        context.clientAttribTracker.glTexCoordPointer(size, type, stride, pointer_buffer_offset);
         context.exec.execute(new glTexCoordPointer(size, type, stride, pointer_buffer_offset));
     }
 
@@ -347,7 +346,7 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        context.clientArrayManager.glColorPointer(size, type, stride, pointer_buffer_offset);
+        context.clientAttribTracker.glColorPointer(size, type, stride, pointer_buffer_offset);
         context.exec.execute(new glColorPointer(size, type, stride, pointer_buffer_offset));
     }
 
@@ -361,7 +360,7 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        context.clientArrayManager.glVertexPointer(size, type, stride, pointer_buffer_offset);
+        context.clientAttribTracker.glVertexPointer(size, type, stride, pointer_buffer_offset);
         context.exec.execute(new glVertexPointer(size, type, stride, pointer_buffer_offset));
     }
 
@@ -369,16 +368,18 @@ public class GL11 {
      * Array draw.
      */
     public static void glDrawArrays(int mode, int first, int count) {
-        record glDrawArrays(int mode, int first, int count, ArraysSnapshot snapshot) implements GLCommand {
+        record glDrawArrays(int mode, int first, int count, ArraysSnapshot snapshot) implements GLCommand, Draw {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                context.clientArrayManager.drawRecordedArrays(this::runDraw, snapshot);
+                context.drawManager.runInExpectedGLState(this);
 
                 snapshot.release();
             }
 
-            public void runDraw() {
+            public void draw() {
+                snapshot.restore();
                 org.lwjgl.opengl.GL11.glDrawArrays(mode, first, count);
+                snapshot.cleanup();
             }
         }
 
@@ -387,7 +388,7 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        final ArraysSnapshot snapshot = context.clientArrayManager.makeArrayPointersSnapshot();
+        final ArraysSnapshot snapshot = context.clientAttribTracker.makeArrayPointersSnapshot();
 
         // Catch array bounds errors early, before they cause
         // difficult-to-debug driver crashes or visual errors.
@@ -397,23 +398,25 @@ public class GL11 {
     }
 
     public static void glDrawElements(int mode, IntBuffer indices) {
-        record glDrawElements(int mode, BufferSnapshot indices, ArraysSnapshot snapshot) implements GLCommand {
+        record glDrawElements(int mode, BufferSnapshot indices, ArraysSnapshot snapshot) implements GLCommand, Draw {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                context.clientArrayManager.drawRecordedArrays(this::runDraw, snapshot);
+                context.drawManager.runInExpectedGLState(this);
 
                 indices.release();
                 snapshot.release();
             }
 
-            public void runDraw() {
+            public void draw() {
+                snapshot.restore();
                 org.lwjgl.opengl.GL11.glDrawElements(mode, indices.asIntBuffer());
+                snapshot.cleanup();
             }
         }
 
         final Context context = ContextManager.getThreadContext();
         final BufferSnapshot indicesSnapshot = BufferPool.bufferPool.snapshot(indices);
-        final ArraysSnapshot snapshot = context.clientArrayManager.makeArrayPointersSnapshot();
+        final ArraysSnapshot snapshot = context.clientAttribTracker.makeArrayPointersSnapshot();
         context.exec.execute(new glDrawElements(mode, indicesSnapshot, snapshot));
     }
 

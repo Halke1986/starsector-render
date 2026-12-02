@@ -2,11 +2,14 @@ package com.genir.renderer.bridge.context.stall;
 
 import com.genir.renderer.bridge.context.Context;
 import com.genir.renderer.bridge.context.Executor;
+import com.genir.renderer.bridge.context.array.ArrayPointer;
+import com.genir.renderer.bridge.context.array.ArraysSnapshot;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.debug.Assert;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL15;
 
+import java.nio.Buffer;
 import java.util.Stack;
 
 public class ClientAttribTracker {
@@ -46,6 +49,13 @@ public class ClientAttribTracker {
         return result;
     }
 
+    public ArraysSnapshot makeArrayPointersSnapshot() {
+        return new ArraysSnapshot(
+                state.enableVertexArray ? state.vertexPointer.makeSnapshot() : null,
+                state.enableTexCoordArray ? state.texCoordPointer.makeSnapshot() : null,
+                state.enableColorArray ? state.colorPointer.makeSnapshot() : null);
+    }
+
     //
     // GL calls.
     //
@@ -67,6 +77,56 @@ public class ClientAttribTracker {
         state.overwriteWith(snapshot.state(), snapshot.attribMask());
     }
 
+
+    public void glEnableClientState(int cap) {
+        Assert.supported(cap, cap == GL11.GL_VERTEX_ARRAY ||
+                cap == GL11.GL_TEXTURE_COORD_ARRAY ||
+                cap == GL11.GL_COLOR_ARRAY, "glEnableClientState$cap");
+
+        setState(cap, true);
+    }
+
+    public void glDisableClientState(int cap) {
+        Assert.supported(cap, cap == GL11.GL_VERTEX_ARRAY ||
+                cap == GL11.GL_TEXTURE_COORD_ARRAY ||
+                cap == GL11.GL_COLOR_ARRAY, "glDisableClientState$cap");
+
+        setState(cap, false);
+    }
+
+    public void glColorPointer(int size, int type, int stride, Buffer pointer) {
+        Assert.supported(stride, 0, "glColorPointer$stride");
+        Assert.supported(pointer.position(), 0, "glColorPointer$position");
+
+        state.colorPointer = new ArrayPointer(size, type, stride, pointer);
+    }
+
+    public void glTexCoordPointer(int size, int type, int stride, Buffer pointer) {
+        Assert.supported(stride, 0, "glTexCoordPointer$stride");
+        Assert.supported(pointer.position(), 0, "glTexCoordPointer$position");
+
+        state.texCoordPointer = new ArrayPointer(size, type, stride, pointer);
+    }
+
+    public void glVertexPointer(int size, int type, int stride, Buffer pointer) {
+        Assert.supported(stride, 0, "glVertexPointer$stride");
+        Assert.supported(pointer.position(), 0, "glVertexPointer$position");
+
+        state.vertexPointer = new ArrayPointer(size, type, stride, pointer);
+    }
+
+    public void glColorPointer(int size, int type, int stride, Long pointer) {
+        state.colorPointer = new ArrayPointer(size, type, stride, null);
+    }
+
+    public void glTexCoordPointer(int size, int type, int stride, Long pointer) {
+        state.texCoordPointer = new ArrayPointer(size, type, stride, null);
+    }
+
+    public void glVertexPointer(int size, int type, int stride, Long pointer) {
+        state.vertexPointer = new ArrayPointer(size, type, stride, null);
+    }
+
     public void glBindBuffer(int target, int buffer) {
         switch (target) {
             case GL15.GL_ARRAY_BUFFER:
@@ -86,6 +146,22 @@ public class ClientAttribTracker {
         switch (pname) {
             case GL11.GL_UNPACK_ALIGNMENT:
                 state.pixelUnpackAlignment = param;
+                break;
+        }
+    }
+
+    private void setState(int cap, boolean value) {
+        switch (cap) {
+            case GL11.GL_VERTEX_ARRAY:
+                state.enableVertexArray = value;
+                break;
+
+            case GL11.GL_TEXTURE_COORD_ARRAY:
+                state.enableTexCoordArray = value;
+                break;
+
+            case GL11.GL_COLOR_ARRAY:
+                state.enableColorArray = value;
                 break;
         }
     }
