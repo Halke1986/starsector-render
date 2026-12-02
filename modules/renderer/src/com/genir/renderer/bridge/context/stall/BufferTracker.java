@@ -117,6 +117,17 @@ public class BufferTracker {
     public void glBindFramebuffer(int target, int framebuffer) {
         // NOTE: negative (unsigned) framebuffer ids are allowed.
 
+        // TODO
+        // A rejected ARB bind can corrupt the tracker. glBindFramebuffer and
+        // glBindRenderbuffer record any nonzero name for a recognized target.
+        // ARB rejects a name that was never generated or has since been deleted.
+        // For example, generate F, delete it, then bind F again. The driver raises
+        // GL_INVALID_OPERATION, but the tracker records F as bound and glIsFramebuffer(F)
+        // returns true. If the tracker must remain accurate after invalid calls,
+        // track generated names separately from objects created on first bind,
+        // and apply that validation according to the API.
+        // EXT permits first binding an unused name.
+
         switch (target) {
             case GL30.GL_DRAW_FRAMEBUFFER:
                 boundDrawFramebuffer = framebuffer;
