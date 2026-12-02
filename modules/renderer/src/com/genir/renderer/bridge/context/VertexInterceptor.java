@@ -18,12 +18,11 @@ public class VertexInterceptor {
     public static final int NORMAL_SIZE = 3;
     public static final int STRIDE = VERTEX_SIZE + COLOR_SIZE + TEX0_SEPARATE_SIZE + TEX1_SIZE + NORMAL_SIZE;
 
-    public static final int STATE_OWNERSHIP_FLAG = 1;
-    public static final int VERTEX_FLAG = 2;
-    public static final int COLOR_FLAG = 4;
-    public static final int TEX0_FLAG = 8;
-    public static final int TEX1_FLAG = 16;
-    public static final int NORMAL_FLAG = 32;
+    public static final int VERTEX_FLAG = 1;
+    public static final int COLOR_FLAG = 2;
+    public static final int TEX0_FLAG = 4;
+    public static final int TEX1_FLAG = 8;
+    public static final int NORMAL_FLAG = 16;
 
     // GL State.
     private final MatrixManager matrixManager;
@@ -33,6 +32,7 @@ public class VertexInterceptor {
     private int mode = 0;
     private int arrayFlags = 0;
     private int expectedArrayFlags = 0;
+    private boolean ownsClientState = false;
 
     // Color.
     private float red;
@@ -75,16 +75,20 @@ public class VertexInterceptor {
      * glClientActiveTexture, gl*Pointer
      */
     public void yieldClientState() {
-        if ((arrayFlags & STATE_OWNERSHIP_FLAG) != 0) {
+        if (ownsClientState) {
             org.lwjgl.opengl.GL11.glPopClientAttrib();
+
             arrayFlags = 0;
+            ownsClientState = false;
         }
     }
 
     private void acquireClientState() {
-        if ((arrayFlags & STATE_OWNERSHIP_FLAG) == 0) {
+        if (!ownsClientState) {
             org.lwjgl.opengl.GL11.glPushClientAttrib(GL11.GL_CLIENT_VERTEX_ARRAY_BIT);
-            arrayFlags = STATE_OWNERSHIP_FLAG;
+
+            arrayFlags = VERTEX_FLAG | TEX0_FLAG | COLOR_FLAG; // use most common flag configuration.
+            ownsClientState = true;
 
             // CMUtils may leave an array buffer bound during game initialization.
             org.lwjgl.opengl.GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
@@ -253,7 +257,7 @@ public class VertexInterceptor {
 
         prepareVertexPointersGL(wasResized, requiredFlags);
 
-        arrayFlags = requiredFlags | STATE_OWNERSHIP_FLAG;
+        arrayFlags = requiredFlags;
     }
 
     private void prepareVertexPointersGL(boolean forceReset, int requiredFlags) {
