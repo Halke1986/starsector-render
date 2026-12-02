@@ -41,17 +41,18 @@ public class GL14 {
         record glMultiDrawArrays(int mode, BufferSnapshot piFirst, BufferSnapshot piCount, ArraysSnapshot snapshot) implements GLCommand, Draw {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
+                context.drawManager.restoreSnapshot(snapshot);
+
                 context.drawManager.drawInExpectedGLState(this);
 
+                context.drawManager.cleanupSnapshot(snapshot);
                 piFirst.release();
                 piCount().release();
                 snapshot.release();
             }
 
             public void draw() {
-                snapshot.restore();
                 org.lwjgl.opengl.GL14.glMultiDrawArrays(mode, piFirst.asIntBuffer(), piCount.asIntBuffer());
-                snapshot.cleanup();
             }
         }
 

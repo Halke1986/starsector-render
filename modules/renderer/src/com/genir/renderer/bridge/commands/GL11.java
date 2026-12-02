@@ -371,15 +371,16 @@ public class GL11 {
         record glDrawArrays(int mode, int first, int count, ArraysSnapshot snapshot) implements GLCommand, Draw {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
+                context.drawManager.restoreSnapshot(snapshot);
+
                 context.drawManager.drawInExpectedGLState(this);
 
+                context.drawManager.cleanupSnapshot(snapshot);
                 snapshot.release();
             }
 
             public void draw() {
-                snapshot.restore();
                 org.lwjgl.opengl.GL11.glDrawArrays(mode, first, count);
-                snapshot.cleanup();
             }
         }
 
@@ -401,16 +402,17 @@ public class GL11 {
         record glDrawElements(int mode, BufferSnapshot indices, ArraysSnapshot snapshot) implements GLCommand, Draw {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
+                context.drawManager.restoreSnapshot(snapshot);
+
                 context.drawManager.drawInExpectedGLState(this);
 
+                context.drawManager.cleanupSnapshot(snapshot);
                 indices.release();
                 snapshot.release();
             }
 
             public void draw() {
-                snapshot.restore();
                 org.lwjgl.opengl.GL11.glDrawElements(mode, indices.asIntBuffer());
-                snapshot.cleanup();
             }
         }
 
