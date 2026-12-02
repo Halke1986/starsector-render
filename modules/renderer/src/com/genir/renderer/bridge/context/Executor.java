@@ -242,6 +242,10 @@ public class Executor {
         execActual.shutdown();
     }
 
+    private void logFrame(Frame frame) {
+        logFrame(frame, frame.getCommandsSize());
+    }
+
     private void logFrame(Frame frame, int logCount) {
         GLCommand[] commands = frame.getCommands();
         float[] args = frame.getArgs();

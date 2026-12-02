@@ -254,7 +254,7 @@ public class Sprite {
 
         @Override
         public String debugString(Context context, float[] args, int argsOffset) {
-            return "Sprite$render[texture=" + textureID + "]";
+            return "Sprite$render[texture=" + textureID + ", blend=" + blendSrc + ":" + blendDest + "]";
         }
     }
 
