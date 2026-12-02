@@ -171,7 +171,6 @@ public class GL30 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        context.bufferTracker.glFramebufferRenderbuffer(target, attachment, renderbuffertarget, renderbuffer);
         context.exec.execute(new glFramebufferRenderbuffer(target, attachment, renderbuffertarget, renderbuffer, version));
     }
 

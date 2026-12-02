@@ -115,10 +115,7 @@ public class BufferTracker {
     }
 
     public void glBindFramebuffer(int target, int framebuffer) {
-        // Out of bounds.
-        if (framebuffer < 0) {
-            return;
-        }
+        // NOTE: negative (unsigned) framebuffer ids are allowed.
 
         switch (target) {
             case GL30.GL_DRAW_FRAMEBUFFER:
@@ -148,13 +145,10 @@ public class BufferTracker {
     }
 
     public void glBindRenderbuffer(int target, int renderbuffer) {
+        // NOTE: negative (unsigned) renderbuffer ids are allowed.
+
         // Unknown framebuffer type.
         if (target != GL30.GL_RENDERBUFFER) {
-            return;
-        }
-
-        // Out of bounds.
-        if (renderbuffer < 0) {
             return;
         }
 
@@ -166,17 +160,20 @@ public class BufferTracker {
         renderbuffers.add(renderbuffer);
     }
 
-    public void glFramebufferRenderbuffer(int target, int attachment, int renderbuffertarget, int renderbuffer) {
-        // TODO validate target and attachment
-        glBindRenderbuffer(renderbuffertarget, renderbuffer);
-    }
-
     public void glDeleteBuffers(int buffer) {
         buffers.remove(buffer);
     }
 
     public void glDeleteFramebuffers(int framebuffer) {
         framebuffers.remove(framebuffer);
+
+        if (framebuffer == boundDrawFramebuffer) {
+            boundDrawFramebuffer = 0;
+        }
+
+        if (framebuffer == boundReadFramebuffer) {
+            boundReadFramebuffer = 0;
+        }
     }
 
     public void glDeleteRenderbuffers(int renderbuffer) {
