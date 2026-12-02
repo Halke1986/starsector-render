@@ -35,7 +35,7 @@ public class DrawManager {
         this.alpha = alpha;
     }
 
-    public void runInExpectedGLState(Draw command) {
+    public void drawInExpectedGLState(Draw command) {
         // Define color if case GL_COLOR_ARRAY is disabled.
         org.lwjgl.opengl.GL11.glColor4f(red, green, blue, alpha);
 

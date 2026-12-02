@@ -371,7 +371,7 @@ public class GL11 {
         record glDrawArrays(int mode, int first, int count, ArraysSnapshot snapshot) implements GLCommand, Draw {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                context.drawManager.runInExpectedGLState(this);
+                context.drawManager.drawInExpectedGLState(this);
 
                 snapshot.release();
             }
@@ -401,7 +401,7 @@ public class GL11 {
         record glDrawElements(int mode, BufferSnapshot indices, ArraysSnapshot snapshot) implements GLCommand, Draw {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                context.drawManager.runInExpectedGLState(this);
+                context.drawManager.drawInExpectedGLState(this);
 
                 indices.release();
                 snapshot.release();
@@ -421,10 +421,14 @@ public class GL11 {
     }
 
     public static void glDrawElements(int mode, int indices_count, int type, long indices_buffer_offset) {
-        record glDrawElements(int mode, int indices_count, int type, long indices_buffer_offset) implements GLCommand {
+        record glDrawElements(int mode, int indices_count, int type, long indices_buffer_offset) implements GLCommand, Draw {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                context.attribManager.applyDrawAttribs();
+                context.drawManager.drawInExpectedGLState(this);
+            }
+
+            @Override
+            public void draw() {
                 org.lwjgl.opengl.GL11.glDrawElements(mode, indices_count, type, indices_buffer_offset);
             }
         }

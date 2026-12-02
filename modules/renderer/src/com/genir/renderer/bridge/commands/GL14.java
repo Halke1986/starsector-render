@@ -41,7 +41,7 @@ public class GL14 {
         record glMultiDrawArrays(int mode, BufferSnapshot piFirst, BufferSnapshot piCount, ArraysSnapshot snapshot) implements GLCommand, Draw {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                context.drawManager.runInExpectedGLState(this);
+                context.drawManager.drawInExpectedGLState(this);
 
                 piFirst.release();
                 piCount().release();
