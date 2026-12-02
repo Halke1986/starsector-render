@@ -27,53 +27,69 @@ public class GL30 {
         context.exec.execute(new glGenerateMipmap(target, version));
     }
 
-    public static void glGenRenderbuffers(IntBuffer renderbuffers) {
-        record glGenRenderbuffers(IntBuffer renderbuffers) implements GLCommand {
+    public static void glGenRenderbuffers(IntBuffer renderbuffers, GLVersion version) {
+        record glGenRenderbuffers(IntBuffer renderbuffers, GLVersion version) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL30.glGenRenderbuffers(renderbuffers);
+                switch (version) {
+                    case GL30 -> org.lwjgl.opengl.GL30.glGenRenderbuffers(renderbuffers);
+                    case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glGenRenderbuffersEXT(renderbuffers);
+                    default -> throw new UnsupportedGLVersionException(version);
+                }
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        context.exec.wait(new glGenRenderbuffers(renderbuffers));
+        context.exec.wait(new glGenRenderbuffers(renderbuffers, version));
     }
 
-    public static int glGenRenderbuffers() {
-        record glGenRenderbuffers() implements GLGetter<Integer> {
+    public static int glGenRenderbuffers(GLVersion version) {
+        record glGenRenderbuffers(GLVersion version) implements GLGetter<Integer> {
             @Override
             public Integer call(Context context) {
-                return org.lwjgl.opengl.GL30.glGenRenderbuffers();
+                return switch (version) {
+                    case GL30 -> org.lwjgl.opengl.GL30.glGenRenderbuffers();
+                    case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glGenRenderbuffersEXT();
+                    default -> throw new UnsupportedGLVersionException(version);
+                };
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        return context.exec.get(new glGenRenderbuffers());
+        return context.exec.get(new glGenRenderbuffers(version));
     }
 
-    public static void glBindRenderbuffer(int target, int renderbuffer) {
-        record glBindRenderbuffer(int target, int renderbuffer) implements GLCommand {
+    public static void glBindRenderbuffer(int target, int renderbuffer, GLVersion version) {
+        record glBindRenderbuffer(int target, int renderbuffer, GLVersion version) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL30.glBindRenderbuffer(target, renderbuffer);
+                switch (version) {
+                    case GL30 -> org.lwjgl.opengl.GL30.glBindRenderbuffer(target, renderbuffer);
+                    case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glBindRenderbufferEXT(target, renderbuffer);
+                    default -> throw new UnsupportedGLVersionException(version);
+                }
             }
         }
 
         final Context context = ContextManager.getThreadContext();
         context.bufferTracker.glBindRenderbuffer(target, renderbuffer);
-        context.exec.execute(new glBindRenderbuffer(target, renderbuffer));
+        context.exec.execute(new glBindRenderbuffer(target, renderbuffer, version));
     }
 
-    public static void glRenderbufferStorage(int target, int internalformat, int width, int height) {
-        record glRenderbufferStorage(int target, int internalformat, int width, int height) implements GLCommand {
+    public static void glRenderbufferStorage(int target, int internalformat, int width, int height, GLVersion version) {
+        record glRenderbufferStorage(int target, int internalformat, int width, int height, GLVersion version) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL30.glRenderbufferStorage(target, internalformat, width, height);
+                switch (version) {
+                    case GL30 -> org.lwjgl.opengl.GL30.glRenderbufferStorage(target, internalformat, width, height);
+                    case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glRenderbufferStorageEXT(target, internalformat, width, height);
+                    default -> throw new UnsupportedGLVersionException(version);
+                }
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        context.exec.execute(new glRenderbufferStorage(target, internalformat, width, height));
+        context.exec.execute(new glRenderbufferStorage(target, internalformat, width, height, version));
     }
 
     public static int glGenFramebuffers(GLVersion version) {
@@ -278,17 +294,21 @@ public class GL30 {
         context.exec.execute(new glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter));
     }
 
-    public static void glDeleteRenderbuffers(int renderbuffer) {
-        record glDeleteRenderbuffers(int renderbuffer) implements GLCommand {
+    public static void glDeleteRenderbuffers(int renderbuffer, GLVersion version) {
+        record glDeleteRenderbuffers(int renderbuffer, GLVersion version) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL30.glDeleteRenderbuffers(renderbuffer);
+                switch (version) {
+                    case GL30 -> org.lwjgl.opengl.GL30.glDeleteRenderbuffers(renderbuffer);
+                    case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glDeleteRenderbuffersEXT(renderbuffer);
+                    default -> throw new UnsupportedGLVersionException(version);
+                }
             }
         }
 
         final Context context = ContextManager.getThreadContext();
         context.bufferTracker.glDeleteRenderbuffers(renderbuffer);
-        context.exec.execute(new glDeleteRenderbuffers(renderbuffer));
+        context.exec.execute(new glDeleteRenderbuffers(renderbuffer, version));
     }
 
     public static void glVertexAttribIPointer(int index, int size, int type, int stride, long buffer_buffer_offset) {
@@ -339,14 +359,14 @@ public class GL30 {
         context.exec.execute(new glUniform3ui(location, v0, v1, v2));
     }
 
-    public static boolean glIsFramebuffer(int framebuffer) {
+    public static boolean glIsFramebuffer(int framebuffer, GLVersion version) {
         final Context context = ContextManager.getThreadContext();
-        return context.bufferTracker.glIsFramebuffer(framebuffer);
+        return context.bufferTracker.glIsFramebuffer(framebuffer, version);
     }
 
-    public static boolean glIsRenderbuffer(int renderbuffer) {
+    public static boolean glIsRenderbuffer(int renderbuffer, GLVersion version) {
         final Context context = ContextManager.getThreadContext();
-        return context.bufferTracker.glIsRenderbuffer(renderbuffer);
+        return context.bufferTracker.glIsRenderbuffer(renderbuffer, version);
     }
 
     public static void glBindFragDataLocation(int program, int colorNumber, CharSequence name) {

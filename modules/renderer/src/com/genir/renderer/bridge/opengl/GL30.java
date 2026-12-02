@@ -205,11 +205,11 @@ public final class GL30 {
     }
 
     public static boolean glIsRenderbuffer(int renderbuffer) {
-        return com.genir.renderer.bridge.commands.GL30.glIsRenderbuffer(renderbuffer);
+        return com.genir.renderer.bridge.commands.GL30.glIsRenderbuffer(renderbuffer, GLVersion.GL30);
     }
 
     public static void glBindRenderbuffer(int target, int renderbuffer) {
-        com.genir.renderer.bridge.commands.GL30.glBindRenderbuffer(target, renderbuffer);
+        com.genir.renderer.bridge.commands.GL30.glBindRenderbuffer(target, renderbuffer, GLVersion.GL30);
     }
 
     public static void glDeleteRenderbuffers(IntBuffer renderbuffers) {
@@ -217,19 +217,19 @@ public final class GL30 {
     }
 
     public static void glDeleteRenderbuffers(int renderbuffer) {
-        com.genir.renderer.bridge.commands.GL30.glDeleteRenderbuffers(renderbuffer);
+        com.genir.renderer.bridge.commands.GL30.glDeleteRenderbuffers(renderbuffer, GLVersion.GL30);
     }
 
     public static void glGenRenderbuffers(IntBuffer renderbuffers) {
-        com.genir.renderer.bridge.commands.GL30.glGenRenderbuffers(renderbuffers);
+        com.genir.renderer.bridge.commands.GL30.glGenRenderbuffers(renderbuffers, GLVersion.GL30);
     }
 
     public static int glGenRenderbuffers() {
-        return com.genir.renderer.bridge.commands.GL30.glGenRenderbuffers();
+        return com.genir.renderer.bridge.commands.GL30.glGenRenderbuffers(GLVersion.GL30);
     }
 
     public static void glRenderbufferStorage(int target, int internalformat, int width, int height) {
-        com.genir.renderer.bridge.commands.GL30.glRenderbufferStorage(target, internalformat, width, height);
+        com.genir.renderer.bridge.commands.GL30.glRenderbufferStorage(target, internalformat, width, height, GLVersion.GL30);
     }
 
     public static void glGetRenderbufferParameter(int target, int pname, IntBuffer params) {
@@ -249,7 +249,7 @@ public final class GL30 {
     }
 
     public static boolean glIsFramebuffer(int framebuffer) {
-        return com.genir.renderer.bridge.commands.GL30.glIsFramebuffer(framebuffer);
+        return com.genir.renderer.bridge.commands.GL30.glIsFramebuffer(framebuffer, GLVersion.GL30);
     }
 
     public static void glBindFramebuffer(int target, int framebuffer) {

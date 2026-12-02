@@ -4,6 +4,8 @@ import com.genir.renderer.bridge.context.Context;
 import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.context.Executor;
 import com.genir.renderer.bridge.interfaces.GLCommand;
+import com.genir.renderer.bridge.version.GLVersion;
+import com.genir.renderer.bridge.version.UnsupportedGLVersionException;
 import com.genir.renderer.debug.Assert;
 import org.lwjgl.opengl.*;
 
@@ -197,35 +199,45 @@ public class BufferTracker {
         return result;
     }
 
-    public boolean glIsFramebuffer(int framebuffer) {
-        record BufferTracker$assertIsFramebuffer(int framebuffer, boolean expected) implements GLCommand {
+    public boolean glIsFramebuffer(int framebuffer, GLVersion version) {
+        record BufferTracker$assertIsFramebuffer(int framebuffer, boolean expected, GLVersion version) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
+                boolean actual = switch (version) {
+                    case GL30 -> org.lwjgl.opengl.GL30.glIsFramebuffer(framebuffer);
+                    case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glIsFramebufferEXT(framebuffer);
+                    default -> throw new UnsupportedGLVersionException(version);
+                };
+
                 // Assert the simulated value reflects the OpenGL state.
-                boolean actual = org.lwjgl.opengl.GL30.glIsFramebuffer(framebuffer);
                 Assert.glValue(expected, actual, this);
             }
         }
 
         boolean result = framebuffers.contains(framebuffer);
         final Context context = ContextManager.getThreadContext();
-        context.exec.execute(new BufferTracker$assertIsFramebuffer(framebuffer, result));
+        context.exec.execute(new BufferTracker$assertIsFramebuffer(framebuffer, result, version));
         return result;
     }
 
-    public boolean glIsRenderbuffer(int renderbuffer) {
-        record BufferTracker$assertIsRenderbuffer(int renderbuffer, boolean expected) implements GLCommand {
+    public boolean glIsRenderbuffer(int renderbuffer, GLVersion version) {
+        record BufferTracker$assertIsRenderbuffer(int renderbuffer, boolean expected, GLVersion version) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
+                boolean actual = switch (version) {
+                    case GL30 -> org.lwjgl.opengl.GL30.glIsRenderbuffer(renderbuffer);
+                    case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glIsRenderbufferEXT(renderbuffer);
+                    default -> throw new UnsupportedGLVersionException(version);
+                };
+
                 // Assert the simulated value reflects the OpenGL state.
-                boolean actual = org.lwjgl.opengl.GL30.glIsRenderbuffer(renderbuffer);
                 Assert.glValue(expected, actual, this);
             }
         }
 
         boolean result = renderbuffers.contains(renderbuffer);
         final Context context = ContextManager.getThreadContext();
-        context.exec.execute(new BufferTracker$assertIsRenderbuffer(renderbuffer, result));
+        context.exec.execute(new BufferTracker$assertIsRenderbuffer(renderbuffer, result, version));
         return result;
     }
 
