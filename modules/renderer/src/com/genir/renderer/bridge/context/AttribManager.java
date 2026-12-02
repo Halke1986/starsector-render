@@ -36,12 +36,16 @@ public class AttribManager {
 
     // Apply server-side attributes selected by the client.
     public void applyDrawAttribs() {
-        applyStencil(expected.enableStencilTest);
-        applyAlpha(expected.enableAlphaTest);
-        applyTexture(expected.enableTexture2DUnit0);
-        applyBlend();
-        applyLighting(expected.enableLighting);
-        applyScissor(expected.enableScissorTest);
+        overrideDrawAttribs(expected);
+    }
+
+    public void overrideDrawAttribs(AttribState expectedOverride) {
+        applyStencil(expectedOverride);
+        applyAlpha(expectedOverride);
+        applyTexture(expectedOverride);
+        applyBlend(expectedOverride);
+        applyLighting(expectedOverride);
+        applyScissor(expectedOverride);
     }
 
     //
@@ -149,23 +153,23 @@ public class AttribManager {
     // Attrib application.
     //
 
-    private void applyStencil(boolean expected) {
-        if (actual.enableStencilTest != expected) {
-            actual.enableStencilTest = expected;
-            execGlEnableDisable(GL11.GL_STENCIL_TEST, expected);
+    private void applyStencil(AttribState expected) {
+        if (actual.enableStencilTest != expected.enableStencilTest) {
+            actual.enableStencilTest = expected.enableStencilTest;
+            execGlEnableDisable(GL11.GL_STENCIL_TEST, expected.enableStencilTest);
         }
     }
 
-    private void applyAlpha(boolean expected) {
-        if (actual.enableAlphaTest != expected) {
-            actual.enableAlphaTest = expected;
-            execGlEnableDisable(GL11.GL_ALPHA_TEST, expected);
+    private void applyAlpha(AttribState expected) {
+        if (actual.enableAlphaTest != expected.enableAlphaTest) {
+            actual.enableAlphaTest = expected.enableAlphaTest;
+            execGlEnableDisable(GL11.GL_ALPHA_TEST, expected.enableAlphaTest);
         }
     }
 
-    private void applyTexture(boolean enable) {
+    private void applyTexture(AttribState expected) {
         // No changes required.
-        if (actual.enableTexture2DUnit0 == enable) {
+        if (actual.enableTexture2DUnit0 == expected.enableTexture2DUnit0) {
             return;
         }
 
@@ -174,9 +178,9 @@ public class AttribManager {
             org.lwjgl.opengl.GL13.glActiveTexture(GL13.GL_TEXTURE0);
         }
 
-        if (actual.enableTexture2DUnit0 != enable) {
-            actual.enableTexture2DUnit0 = enable;
-            execGlEnableDisable(GL11.GL_TEXTURE_2D, enable);
+        if (actual.enableTexture2DUnit0 != expected.enableTexture2DUnit0) {
+            actual.enableTexture2DUnit0 = expected.enableTexture2DUnit0;
+            execGlEnableDisable(GL11.GL_TEXTURE_2D, expected.enableTexture2DUnit0);
         }
 
         // Cleanup texture unit.
@@ -186,20 +190,20 @@ public class AttribManager {
         }
     }
 
-    private void applyBlend() {
+    private void applyBlend(AttribState expected) {
         if (expected.enableBlendi.isEmpty() && actual.enableBlendi.isEmpty()
                 && expected.blendEquationi.isEmpty() && actual.blendEquationi.isEmpty()
                 && expected.blendFunctioni.isEmpty() && actual.blendFunctioni.isEmpty()
         ) {
-            applyBlendFast();
+            applyBlendFast(expected);
         } else {
-            applyBlendEnable();
-            applyBlendFunction();
-            applyBlendEquation();
+            applyBlendEnable(expected);
+            applyBlendFunction(expected);
+            applyBlendEquation(expected);
         }
     }
 
-    private void applyBlendFast() {
+    private void applyBlendFast(AttribState expected) {
         // Enable.
         if (actual.enableBlend != expected.enableBlend) {
             actual.enableBlend = expected.enableBlend;
@@ -235,7 +239,7 @@ public class AttribManager {
         }
     }
 
-    private void applyBlendEnable() {
+    private void applyBlendEnable(AttribState expected) {
         // Apply global changes.
         if (actual.enableBlend != expected.enableBlend) {
             actual.enableBlend = expected.enableBlend;
@@ -290,7 +294,7 @@ public class AttribManager {
         }
     }
 
-    private void applyBlendFunction() {
+    private void applyBlendFunction(AttribState expected) {
         // Apply global changes.
         if (!actual.blendFunction.equals(expected.blendFunction)) {
             actual.blendFunction.overwriteWith(expected.blendFunction);
@@ -356,7 +360,7 @@ public class AttribManager {
         }
     }
 
-    private void applyBlendEquation() {
+    private void applyBlendEquation(AttribState expected) {
         // Apply global changes.
         if (!actual.blendEquation.equals(expected.blendEquation)) {
             actual.blendEquation.overwriteWith(expected.blendEquation);
@@ -417,17 +421,17 @@ public class AttribManager {
         }
     }
 
-    private void applyLighting(boolean expected) {
-        if (actual.enableLighting != expected) {
-            actual.enableLighting = expected;
-            execGlEnableDisable(GL11.GL_LIGHTING, expected);
+    private void applyLighting(AttribState expected) {
+        if (actual.enableLighting != expected.enableLighting) {
+            actual.enableLighting = expected.enableLighting;
+            execGlEnableDisable(GL11.GL_LIGHTING, expected.enableLighting);
         }
     }
 
-    private void applyScissor(boolean expected) {
-        if (actual.enableScissorTest != expected) {
-            actual.enableScissorTest = expected;
-            execGlEnableDisable(GL11.GL_SCISSOR_TEST, expected);
+    private void applyScissor(AttribState expected) {
+        if (actual.enableScissorTest != expected.enableScissorTest) {
+            actual.enableScissorTest = expected.enableScissorTest;
+            execGlEnableDisable(GL11.GL_SCISSOR_TEST, expected.enableScissorTest);
         }
     }
 
