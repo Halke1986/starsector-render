@@ -1,5 +1,7 @@
 package com.genir.renderer.bridge.opengl;
 
+import com.genir.renderer.bridge.version.GLVersion;
+
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
@@ -251,7 +253,7 @@ public final class GL30 {
     }
 
     public static void glBindFramebuffer(int target, int framebuffer) {
-        com.genir.renderer.bridge.commands.GL30.glBindFramebuffer(target, framebuffer);
+        com.genir.renderer.bridge.commands.GL30.glBindFramebuffer(target, framebuffer, GLVersion.GL30);
     }
 
     public static void glDeleteFramebuffers(IntBuffer framebuffers) {
@@ -259,7 +261,7 @@ public final class GL30 {
     }
 
     public static void glDeleteFramebuffers(int framebuffer) {
-        com.genir.renderer.bridge.commands.GL30.glDeleteFramebuffers(framebuffer);
+        com.genir.renderer.bridge.commands.GL30.glDeleteFramebuffers(framebuffer, GLVersion.GL30);
     }
 
     public static void glGenFramebuffers(IntBuffer framebuffers) {
@@ -267,11 +269,11 @@ public final class GL30 {
     }
 
     public static int glGenFramebuffers() {
-        return com.genir.renderer.bridge.commands.GL30.glGenFramebuffers();
+        return com.genir.renderer.bridge.commands.GL30.glGenFramebuffers(GLVersion.GL30);
     }
 
     public static int glCheckFramebufferStatus(int target) {
-        return com.genir.renderer.bridge.commands.GL30.glCheckFramebufferStatus(target);
+        return com.genir.renderer.bridge.commands.GL30.glCheckFramebufferStatus(target, GLVersion.GL30);
     }
 
     public static void glFramebufferTexture1D(int target, int attachment, int textarget, int texture, int level) {
@@ -279,7 +281,7 @@ public final class GL30 {
     }
 
     public static void glFramebufferTexture2D(int target, int attachment, int textarget, int texture, int level) {
-        com.genir.renderer.bridge.commands.GL30.glFramebufferTexture2D(target, attachment, textarget, texture, level);
+        com.genir.renderer.bridge.commands.GL30.glFramebufferTexture2D(target, attachment, textarget, texture, level, GLVersion.GL30);
     }
 
     public static void glFramebufferTexture3D(int target, int attachment, int textarget, int texture, int level, int zoffset) {
@@ -287,7 +289,7 @@ public final class GL30 {
     }
 
     public static void glFramebufferRenderbuffer(int target, int attachment, int renderbuffertarget, int renderbuffer) {
-        com.genir.renderer.bridge.commands.GL30.glFramebufferRenderbuffer(target, attachment, renderbuffertarget, renderbuffer);
+        com.genir.renderer.bridge.commands.GL30.glFramebufferRenderbuffer(target, attachment, renderbuffertarget, renderbuffer, GLVersion.GL30);
     }
 
     public static void glGetFramebufferAttachmentParameter(int target, int attachment, int pname, IntBuffer params) {
@@ -307,7 +309,7 @@ public final class GL30 {
     }
 
     public static void glGenerateMipmap(int target) {
-        com.genir.renderer.bridge.commands.GL30.glGenerateMipmap(target);
+        com.genir.renderer.bridge.commands.GL30.glGenerateMipmap(target, GLVersion.GL30);
     }
 
     public static void glRenderbufferStorageMultisample(int target, int samples, int internalformat, int width, int height) {
