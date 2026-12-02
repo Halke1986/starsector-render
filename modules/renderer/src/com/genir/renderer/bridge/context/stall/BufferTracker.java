@@ -202,6 +202,7 @@ public class BufferTracker {
             public void run(Context context, float[] args, int argsOffset) {
                 boolean actual = switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glIsFramebuffer(framebuffer);
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glIsFramebuffer(framebuffer);
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glIsFramebufferEXT(framebuffer);
                     default -> throw new UnsupportedGLVersionException(version);
                 };
@@ -223,6 +224,7 @@ public class BufferTracker {
             public void run(Context context, float[] args, int argsOffset) {
                 boolean actual = switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glIsRenderbuffer(renderbuffer);
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glIsRenderbuffer(renderbuffer);
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glIsRenderbufferEXT(renderbuffer);
                     default -> throw new UnsupportedGLVersionException(version);
                 };

@@ -17,6 +17,7 @@ public class GL30 {
             public void run(Context context, float[] args, int argsOffset) {
                 switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glGenerateMipmap(target);
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glGenerateMipmap(target);
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glGenerateMipmapEXT(target);
                     default -> throw new UnsupportedGLVersionException(version);
                 }
@@ -33,6 +34,7 @@ public class GL30 {
             public void run(Context context, float[] args, int argsOffset) {
                 switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glGenRenderbuffers(renderbuffers);
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glGenRenderbuffers(renderbuffers);
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glGenRenderbuffersEXT(renderbuffers);
                     default -> throw new UnsupportedGLVersionException(version);
                 }
@@ -49,6 +51,7 @@ public class GL30 {
             public Integer call(Context context) {
                 return switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glGenRenderbuffers();
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glGenRenderbuffers();
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glGenRenderbuffersEXT();
                     default -> throw new UnsupportedGLVersionException(version);
                 };
@@ -65,6 +68,7 @@ public class GL30 {
             public void run(Context context, float[] args, int argsOffset) {
                 switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glBindRenderbuffer(target, renderbuffer);
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glBindRenderbuffer(target, renderbuffer);
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glBindRenderbufferEXT(target, renderbuffer);
                     default -> throw new UnsupportedGLVersionException(version);
                 }
@@ -82,6 +86,7 @@ public class GL30 {
             public void run(Context context, float[] args, int argsOffset) {
                 switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glRenderbufferStorage(target, internalformat, width, height);
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glRenderbufferStorage(target, internalformat, width, height);
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glRenderbufferStorageEXT(target, internalformat, width, height);
                     default -> throw new UnsupportedGLVersionException(version);
                 }
@@ -98,6 +103,7 @@ public class GL30 {
             public Integer call(Context context) {
                 return switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glGenFramebuffers();
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glGenFramebuffers();
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glGenFramebuffersEXT();
                     default -> throw new UnsupportedGLVersionException(version);
                 };
@@ -114,6 +120,7 @@ public class GL30 {
             public void run(Context context, float[] args, int argsOffset) {
                 switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glBindFramebuffer(target, framebuffer);
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glBindFramebuffer(target, framebuffer);
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glBindFramebufferEXT(target, framebuffer);
                     default -> throw new UnsupportedGLVersionException(version);
                 }
@@ -131,6 +138,7 @@ public class GL30 {
             public void run(Context context, float[] args, int argsOffset) {
                 switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glDeleteFramebuffers(framebuffer);
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glDeleteFramebuffers(framebuffer);
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glDeleteFramebuffersEXT(framebuffer);
                     default -> throw new UnsupportedGLVersionException(version);
                 }
@@ -148,6 +156,7 @@ public class GL30 {
             public void run(Context context, float[] args, int argsOffset) {
                 switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glFramebufferTexture2D(target, attachment, textarget, texture, level);
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glFramebufferTexture2D(target, attachment, textarget, texture, level);
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glFramebufferTexture2DEXT(target, attachment, textarget, texture, level);
                     default -> throw new UnsupportedGLVersionException(version);
                 }
@@ -164,6 +173,7 @@ public class GL30 {
             public void run(Context context, float[] args, int argsOffset) {
                 switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glFramebufferRenderbuffer(target, attachment, renderbuffertarget, renderbuffer);
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glFramebufferRenderbuffer(target, attachment, renderbuffertarget, renderbuffer);
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glFramebufferRenderbufferEXT(target, attachment, renderbuffertarget, renderbuffer);
                     default -> throw new UnsupportedGLVersionException(version);
                 }
@@ -180,6 +190,7 @@ public class GL30 {
             public Integer call(Context context) {
                 return switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glCheckFramebufferStatus(target);
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glCheckFramebufferStatus(target);
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glCheckFramebufferStatusEXT(target);
                     default -> throw new UnsupportedGLVersionException(version);
                 };
@@ -281,16 +292,23 @@ public class GL30 {
         return context.exec.get(new glGetInteger(value, index));
     }
 
-    public static void glBlitFramebuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter) {
-        record glBlitFramebuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter) implements GLCommand {
+    public static void glBlitFramebuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter, GLVersion version) {
+        record glBlitFramebuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter, GLVersion version) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL30.glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
+                // Apply GL_SCISSOR_TEST required by the blit operation.
+                context.attribManager.applyDrawAttribs();
+
+                switch (version) {
+                    case GL30 -> org.lwjgl.opengl.GL30.glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
+                    default -> throw new UnsupportedGLVersionException(version);
+                }
             }
         }
 
         final Context context = ContextManager.getThreadContext();
-        context.exec.execute(new glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter));
+        context.exec.execute(new glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter, version));
     }
 
     public static void glDeleteRenderbuffers(int renderbuffer, GLVersion version) {
@@ -299,6 +317,7 @@ public class GL30 {
             public void run(Context context, float[] args, int argsOffset) {
                 switch (version) {
                     case GL30 -> org.lwjgl.opengl.GL30.glDeleteRenderbuffers(renderbuffer);
+                    case ARBFramebufferObject -> org.lwjgl.opengl.ARBFramebufferObject.glDeleteRenderbuffers(renderbuffer);
                     case EXTFramebufferObject -> org.lwjgl.opengl.EXTFramebufferObject.glDeleteRenderbuffersEXT(renderbuffer);
                     default -> throw new UnsupportedGLVersionException(version);
                 }
