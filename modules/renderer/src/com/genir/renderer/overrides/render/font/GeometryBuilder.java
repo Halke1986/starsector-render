@@ -3,6 +3,7 @@ package com.genir.renderer.overrides.render.font;
 import com.fs.graphics.font.Glyph;
 import com.fs.graphics.font.Kerning;
 import com.genir.renderer.bridge.context.VertexInterceptor;
+import com.genir.renderer.bridge.pool.ArrayPool;
 
 import java.util.Arrays;
 
@@ -39,9 +40,12 @@ public class GeometryBuilder {
             glyphsNum *= params.renderPasses;
         }
 
+        final float[] vertices = ArrayPool.arrayPool.get(glyphsNum * GLYPH_SIZE);
+        System.arraycopy(glyphScratchpad, 0, vertices, 0, glyphsNum * GLYPH_SIZE);
+
         return new TextGeometry(
                 glyphsNum,
-                Arrays.copyOf(glyphScratchpad, glyphsNum * GLYPH_SIZE),
+                vertices,
                 minX,
                 minY,
                 maxX - minX,

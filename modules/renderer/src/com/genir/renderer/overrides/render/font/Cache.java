@@ -1,5 +1,7 @@
 package com.genir.renderer.overrides.render.font;
 
+import com.genir.renderer.bridge.interfaces.Releasable;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -9,7 +11,7 @@ import java.util.Map;
  * Tracks usage in a partitioned array to avoid iterating over the map.
  */
 public class Cache {
-    private final Map<TextParams, Entry> fullCache = new HashMap<>();
+    private final Map<TextParams, Entry> completeCache = new HashMap<>();
 
     private Entry[] lastUsedArray = new Entry[1];
     private int usedThisFrame = 0;
@@ -59,7 +61,7 @@ public class Cache {
     }
 
     private Entry findEntryInternal(TextParams params) {
-        Entry mapEntry = fullCache.get(params);
+        Entry mapEntry = completeCache.get(params);
         if (mapEntry != null) {
             return mapEntry;
         }
@@ -67,15 +69,16 @@ public class Cache {
         // Create a new entry.
         Entry newEntry = new Entry();
         newEntry.params = params.clone();
-        fullCache.put(newEntry.params, newEntry);
+        completeCache.put(newEntry.params, newEntry);
 
         return newEntry;
     }
 
-    // Drop entries not used this frame.
+    // Drop entries not used in this frame.
     public void update() {
         for (int i = usedThisFrame; i < usedArraySize; i++) {
-            fullCache.remove(lastUsedArray[i].params);
+            completeCache.remove(lastUsedArray[i].params);
+            lastUsedArray[i].release();
             lastUsedArray[i] = null;
         }
 
@@ -83,10 +86,17 @@ public class Cache {
         usedThisFrame = 0;
     }
 
-    public static class Entry {
+    public static class Entry implements Releasable {
         TextParams params = null;
         TextGeometry geometry = null;
 
         int lastUsedIdx = Integer.MAX_VALUE;
+
+        @Override
+        public void release() {
+            if (geometry != null) {
+                geometry.release();
+            }
+        }
     }
 }
