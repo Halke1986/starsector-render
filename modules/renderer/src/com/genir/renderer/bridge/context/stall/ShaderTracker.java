@@ -98,8 +98,8 @@ public class ShaderTracker { // Context-shared object.
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 // Skip the return-value assertion when program == 0 because glGetProgrami
-                // can return a stale value from LWJGL's scratch buffer. Still issue the
-                // call so OpenGL generates GL_INVALID_VALUE.
+                // can return a stale value from LWJGL's scratch buffer if the call to
+                // OpenGL generates GL_INVALID_VALUE.
                 int actual = org.lwjgl.opengl.GL20.glGetProgrami(program, pname);
                 if (program != 0) {
                     Assert.glValue(expected, actual, this);
