@@ -9,7 +9,7 @@ import org.apache.log4j.Logger;
 import org.lwjgl.LWJGLException;
 
 public class Context {
-    // Debug fields
+    // Debug fields.
     private final String clientThread;
     private final String renderingThread;
 
@@ -20,9 +20,6 @@ public class Context {
     public Profiler.Frame nextProfilerFrame = null;
     public Profiler.Frame mainProfilerFrame = null;
     public Profiler.Frame renderingProfilerFrame = null;
-
-    // Allocation avoidance.
-    public Matrix sharedMatrix = new Matrix();
 
     public Context() {
         Logger.getLogger(Context.class).info("Created new virtual main OpenGL context.");
