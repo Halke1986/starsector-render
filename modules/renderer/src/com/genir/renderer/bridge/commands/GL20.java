@@ -46,7 +46,9 @@ public class GL20 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        return context.exec.get(new glCreateProgram());
+        int createdProgram = context.exec.get(new glCreateProgram());
+        context.shaderTracker.glCreateProgram(createdProgram);
+        return createdProgram;
     }
 
     public static int glCreateShader(int type) {
@@ -71,6 +73,7 @@ public class GL20 {
 
         final Context context = ContextManager.getThreadContext();
         context.shaderTracker.invalidateCache(program);
+        context.shaderTracker.glDeleteProgram(program);
         context.exec.execute(new glDeleteProgram(program));
     }
 
@@ -505,15 +508,8 @@ public class GL20 {
     }
 
     public static boolean glIsProgram(int program) {
-        record glIsProgram(int program) implements GLGetter<Boolean> {
-            @Override
-            public Boolean call(Context context) {
-                return org.lwjgl.opengl.GL20.glIsProgram(program);
-            }
-        }
-
         final Context context = ContextManager.getThreadContext();
-        return context.exec.get(new glIsProgram(program));
+        return context.shaderTracker.glIsProgram(program);
     }
 
     public static String glGetActiveUniform(int program, int index, int maxLength, IntBuffer sizeType) {

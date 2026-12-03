@@ -8,9 +8,14 @@ import com.genir.renderer.debug.Assert;
 import org.lwjgl.opengl.GL20;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 public class ShaderTracker { // Context-shared object.
+    private final Set<Integer> programs = new HashSet<>();
+    private final Set<Integer> programsToBeDeleted = new HashSet<>();
+
     private final Map<Integer, Map<String, Integer>> uniformLocations = new HashMap<>();
     private final Map<Integer, Map<Integer, Integer>> programParameters = new HashMap<>();
 
@@ -37,15 +42,88 @@ public class ShaderTracker { // Context-shared object.
     }
 
     synchronized public void contextDestroyed(Context context) {
-        currentPrograms.remove(context);
+        glUseProgram(context, 0);
     }
 
     //
     // GL CALLS
     //
 
+    synchronized public void glCreateProgram(int createdProgram) {
+        // GL20.glCreateProgram may return 0 if an error occurs
+        // when creating the program object.
+        if (createdProgram == 0) {
+            return;
+        }
+
+        boolean created = programs.add(createdProgram);
+        Assert.invariant(created);
+    }
+
+
     synchronized public void glUseProgram(Context context, int program) {
-        currentPrograms.put(context, program);
+        if (program != 0) {
+            Assert.invariant(programs.contains(program));
+        }
+
+        Integer previous = program == 0
+                ? currentPrograms.remove(context)
+                : currentPrograms.put(context, program);
+
+        // Assume glUseProgram succeeds. A failed bind can leave the tracker with the
+        // wrong current program and cause it to report a pending deletion too early.
+        if (previous != null && previous != program && programsToBeDeleted.contains(previous) && !isCurrent(previous)) {
+            programs.remove(previous);
+            programsToBeDeleted.remove(previous);
+        }
+    }
+
+    synchronized public void glDeleteProgram(int program) {
+        if (program == 0) {
+            return;
+        }
+
+        // Program already deleted (or never created).
+        if (!programs.contains(program)) {
+            Assert.invariant(!programsToBeDeleted.contains(program));
+            Assert.invariant(!isCurrent(program));
+            return;
+        }
+
+        // Program bound. Flag it for deletion.
+        if (isCurrent(program)) {
+            programsToBeDeleted.add(program);
+            return;
+        }
+
+        // Delete the program.
+        programs.remove(program);
+        programsToBeDeleted.remove(program);
+    }
+
+    synchronized public boolean glIsProgram(int program) {
+        record ShaderTracker$assertIsProgram(int program, boolean expected) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                boolean actual = org.lwjgl.opengl.GL20.glIsProgram(program);
+                Assert.glValue(expected, actual, this);
+            }
+        }
+
+        final Context context = ContextManager.getThreadContext();
+        boolean isProgram = programs.contains(program);
+        context.exec.execute(new ShaderTracker$assertIsProgram(program, isProgram));
+        return isProgram;
+    }
+
+    private boolean isCurrent(int program) {
+        for (Map.Entry<Context, Integer> entry : currentPrograms.entrySet()) {
+            if (entry.getValue() == program) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     synchronized public int glGetUniformLocation(int program, CharSequence name) {
