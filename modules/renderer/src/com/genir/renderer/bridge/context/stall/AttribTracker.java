@@ -25,9 +25,6 @@ public class AttribTracker {
     private final AttribState state = new AttribState();
     private final Stack<AttribState.Snapshot> stateStack = new Stack<>();
 
-    // Values not being a part of attributes stack.
-    private int currentProgram = 0;
-
     public AttribTracker(Executor exec) {
         this.exec = exec;
     }
@@ -53,7 +50,6 @@ public class AttribTracker {
             case GL20.GL_BLEND_EQUATION_RGB -> state.blendEquationi.getOrDefault(0, state.blendEquation).modeRGB;
             case GL20.GL_BLEND_EQUATION_ALPHA -> state.blendEquationi.getOrDefault(0, state.blendEquation).modeAlpha;
 
-            case GL20.GL_CURRENT_PROGRAM -> getCurrentProgram();
             default -> throw new UnsupportedOperationException("unsupported pname: " + pname);
         };
     }
@@ -193,20 +189,6 @@ public class AttribTracker {
         return result;
     }
 
-    public int getCurrentProgram() {
-        record AttribTracker$assertCurrentProgram(int expected) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                int actual = org.lwjgl.opengl.GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
-                Assert.glValue(expected, actual, this);
-            }
-        }
-
-        int result = currentProgram;
-        exec.execute(new AttribTracker$assertCurrentProgram(result));
-        return result;
-    }
-
     //
     // GL calls.
     //
@@ -262,10 +244,6 @@ public class AttribTracker {
 
     public void glScissor(int x, int y, int width, int height) {
         state.glScissor(x, y, width, height);
-    }
-
-    public void glUseProgram(int program) {
-        currentProgram = program;
     }
 
     public void glBindTexture(int textureUnit, int target, int texture) {

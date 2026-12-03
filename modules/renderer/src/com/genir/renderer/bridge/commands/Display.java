@@ -65,7 +65,11 @@ public class Display {
         }
 
         final Context context = ContextManager.removeMainContext();
-        context.exec.wait(new Display$destroy());
+        try {
+            context.exec.wait(new Display$destroy());
+        } finally {
+            context.destroyClient();
+        }
     }
 
     public static void update() {

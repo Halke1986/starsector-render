@@ -1317,7 +1317,6 @@ public class GL11 {
             case org.lwjgl.opengl.GL11.GL_TEXTURE_BINDING_2D:
             case org.lwjgl.opengl.GL11.GL_MATRIX_MODE:
             case org.lwjgl.opengl.GL13.GL_ACTIVE_TEXTURE:
-            case org.lwjgl.opengl.GL20.GL_CURRENT_PROGRAM:
             case org.lwjgl.opengl.GL14.GL_BLEND_SRC_RGB:
             case org.lwjgl.opengl.GL14.GL_BLEND_DST_RGB:
             case org.lwjgl.opengl.GL14.GL_BLEND_SRC_ALPHA:
@@ -1337,6 +1336,9 @@ public class GL11 {
             case org.lwjgl.opengl.GL31.GL_UNIFORM_BUFFER_BINDING:
             case org.lwjgl.opengl.GL43.GL_SHADER_STORAGE_BUFFER_BINDING:
                 return context.bufferTracker.glGetInteger(pname);
+
+            case org.lwjgl.opengl.GL20.GL_CURRENT_PROGRAM:
+                return context.shaderTracker.getCurrentProgram(context);
 
             case NVXGpuMemoryInfo.GL_GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX:
             case NVXGpuMemoryInfo.GL_GPU_MEMORY_INFO_DEDICATED_VIDMEM_NVX:

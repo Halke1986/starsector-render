@@ -368,7 +368,7 @@ public class GL20 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        context.attribTracker.glUseProgram(program);
+        context.shaderTracker.glUseProgram(context, program);
         context.exec.execute(new glUseProgram(program));
     }
 

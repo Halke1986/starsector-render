@@ -123,6 +123,12 @@ public class Context {
         }
     }
 
+    public void destroyClient() {
+        // Runs on client thread.
+
+        shaderTracker.contextDestroyed(this);
+    }
+
     public void destroy() {
         // Runs on rendering thread.
 

@@ -56,7 +56,11 @@ public class SharedDrawable implements Drawable {
         }
 
         final Context context = ContextManager.removeAuxContext();
-        context.exec.wait(new SharedDrawable$destroy());
+        try {
+            context.exec.wait(new SharedDrawable$destroy());
+        } finally {
+            context.destroyClient();
+        }
     }
 
     @Override
