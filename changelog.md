@@ -1,3 +1,5 @@
+- Added compatibility with Halo Industries. Incompatibility reported by Nightfall Gemini.
+
 v1.0.6
 
 - Fixed an issue that could lead to excessive native memory allocation when rendering particles. Reported by Newbosauras.

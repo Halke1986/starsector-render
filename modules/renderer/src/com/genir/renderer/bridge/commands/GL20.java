@@ -47,7 +47,7 @@ public class GL20 {
 
         final Context context = ContextManager.getThreadContext();
         int createdProgram = context.exec.get(new glCreateProgram());
-        context.shaderTracker.glCreateProgram(createdProgram);
+        context.shaderTracker.invalidateCache(createdProgram);
         return createdProgram;
     }
 
@@ -72,7 +72,6 @@ public class GL20 {
         }
 
         final Context context = ContextManager.getThreadContext();
-        context.shaderTracker.invalidateCache(program);
         context.shaderTracker.glDeleteProgram(program);
         context.exec.execute(new glDeleteProgram(program));
     }
@@ -382,11 +381,6 @@ public class GL20 {
                 org.lwjgl.opengl.GL20.glValidateProgram(program);
             }
         }
-
-        // glValidateProgram should not invalidate shaderTracker cache.
-        // Assume the value returned by glValidateProgram is always the
-        // same for a given program, even though it's not the case in
-        // general. Assertion in shaderTracker should verify the assumption.
 
         final Context context = ContextManager.getThreadContext();
         context.exec.execute(new glValidateProgram(program));

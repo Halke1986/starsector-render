@@ -13,18 +13,14 @@ import java.util.Map;
 import java.util.Set;
 
 public class ShaderTracker { // Context-shared object.
-    private final Set<Integer> programs = new HashSet<>();
+    private final Map<Integer, ProgramData> programData = new HashMap<>();
     private final Set<Integer> programsToBeDeleted = new HashSet<>();
-
-    private final Map<Integer, Map<String, Integer>> uniformLocations = new HashMap<>();
-    private final Map<Integer, Map<Integer, Integer>> programParameters = new HashMap<>();
 
     // Context-specific state.
     private final Map<Context, Integer> currentPrograms = new HashMap<>();
 
     synchronized public void invalidateCache(int program) {
-        uniformLocations.remove(program);
-        programParameters.remove(program);
+        programData.remove(program);
     }
 
     synchronized public int getCurrentProgram(Context context) {
@@ -49,23 +45,7 @@ public class ShaderTracker { // Context-shared object.
     // GL CALLS
     //
 
-    synchronized public void glCreateProgram(int createdProgram) {
-        // GL20.glCreateProgram may return 0 if an error occurs
-        // when creating the program object.
-        if (createdProgram == 0) {
-            return;
-        }
-
-        boolean created = programs.add(createdProgram);
-        Assert.invariant(created);
-    }
-
-
     synchronized public void glUseProgram(Context context, int program) {
-        if (program != 0) {
-            Assert.invariant(programs.contains(program));
-        }
-
         Integer previous = program == 0
                 ? currentPrograms.remove(context)
                 : currentPrograms.put(context, program);
@@ -73,20 +53,13 @@ public class ShaderTracker { // Context-shared object.
         // Assume glUseProgram succeeds. A failed bind can leave the tracker with the
         // wrong current program and cause it to report a pending deletion too early.
         if (previous != null && previous != program && programsToBeDeleted.contains(previous) && !isCurrent(previous)) {
-            programs.remove(previous);
+            invalidateCache(previous);
             programsToBeDeleted.remove(previous);
         }
     }
 
     synchronized public void glDeleteProgram(int program) {
         if (program == 0) {
-            return;
-        }
-
-        // Program already deleted (or never created).
-        if (!programs.contains(program)) {
-            Assert.invariant(!programsToBeDeleted.contains(program));
-            Assert.invariant(!isCurrent(program));
             return;
         }
 
@@ -97,11 +70,18 @@ public class ShaderTracker { // Context-shared object.
         }
 
         // Delete the program.
-        programs.remove(program);
+        invalidateCache(program);
         programsToBeDeleted.remove(program);
     }
 
     synchronized public boolean glIsProgram(int program) {
+        record ShaderTracker$glIsProgram(int program) implements GLGetter<Boolean> {
+            @Override
+            public Boolean call(Context context) {
+                return org.lwjgl.opengl.GL20.glIsProgram(program);
+            }
+        }
+
         record ShaderTracker$assertIsProgram(int program, boolean expected) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
@@ -111,23 +91,22 @@ public class ShaderTracker { // Context-shared object.
         }
 
         final Context context = ContextManager.getThreadContext();
-        boolean isProgram = programs.contains(program);
-        context.exec.execute(new ShaderTracker$assertIsProgram(program, isProgram));
-        return isProgram;
-    }
 
-    private boolean isCurrent(int program) {
-        for (Map.Entry<Context, Integer> entry : currentPrograms.entrySet()) {
-            if (entry.getValue() == program) {
-                return true;
-            }
+        ProgramData data = getProgramData(program);
+        Boolean expected = data.isProgram;
+
+        if (expected == null) {
+            boolean result = context.exec.get(new ShaderTracker$glIsProgram(program));
+            data.isProgram = result;
+            return result;
         }
 
-        return false;
+        context.exec.execute(new ShaderTracker$assertIsProgram(program, expected));
+        return expected;
     }
 
     synchronized public int glGetUniformLocation(int program, CharSequence name) {
-        record ShaderTracker$glGetUniformLocation(int program, String name, int expected) implements GLGetter<Integer> {
+        record ShaderTracker$glGetUniformLocation(int program, String name) implements GLGetter<Integer> {
             @Override
             public Integer call(Context context) {
                 return org.lwjgl.opengl.GL20.glGetUniformLocation(program, name);
@@ -147,16 +126,14 @@ public class ShaderTracker { // Context-shared object.
         // it cannot have a static reference to a context.
         final Context context = ContextManager.getThreadContext();
 
-        Map<String, Integer> locations = uniformLocations.computeIfAbsent(program, k ->
-                new HashMap<>()
-        );
-
         String nameStr = name.toString();
 
-        Integer expected = locations.get(nameStr);
+        ProgramData data = getProgramData(program);
+        Integer expected = data.uniformLocations.get(nameStr);
+
         if (expected == null) {
-            int result = context.exec.get(new ShaderTracker$glGetUniformLocation(program, nameStr, 0));
-            locations.put(nameStr, result);
+            int result = context.exec.get(new ShaderTracker$glGetUniformLocation(program, nameStr));
+            data.uniformLocations.put(nameStr, result);
             return result;
         }
 
@@ -165,7 +142,7 @@ public class ShaderTracker { // Context-shared object.
     }
 
     synchronized public int glGetProgrami(int program, int pname) {
-        record ShaderTracker$glGetProgrami(int program, int pname, int expected) implements GLGetter<Integer> {
+        record ShaderTracker$glGetProgrami(int program, int pname) implements GLGetter<Integer> {
             @Override
             public Integer call(Context context) {
                 return org.lwjgl.opengl.GL20.glGetProgrami(program, pname);
@@ -187,18 +164,38 @@ public class ShaderTracker { // Context-shared object.
 
         final Context context = ContextManager.getThreadContext();
 
-        Map<Integer, Integer> parameters = programParameters.computeIfAbsent(program, k ->
-                new HashMap<>()
-        );
+        ProgramData data = getProgramData(program);
+        Integer expected = data.programParameters.get(pname);
 
-        Integer expected = parameters.get(pname);
         if (expected == null) {
-            int result = context.exec.get(new ShaderTracker$glGetProgrami(program, pname, 0));
-            parameters.put(pname, result);
+            int result = context.exec.get(new ShaderTracker$glGetProgrami(program, pname));
+            data.programParameters.put(pname, result);
             return result;
         }
 
         context.exec.execute(new ShaderTracker$assertProgrami(program, pname, expected));
         return expected;
+    }
+
+    private boolean isCurrent(int program) {
+        for (Map.Entry<Context, Integer> entry : currentPrograms.entrySet()) {
+            if (entry.getValue() == program) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private ProgramData getProgramData(int program) {
+        return programData.computeIfAbsent(program, k ->
+                new ProgramData()
+        );
+    }
+
+    private static class ProgramData {
+        Boolean isProgram = null;
+        Map<String, Integer> uniformLocations = new HashMap<>();
+        Map<Integer, Integer> programParameters = new HashMap<>();
     }
 }
