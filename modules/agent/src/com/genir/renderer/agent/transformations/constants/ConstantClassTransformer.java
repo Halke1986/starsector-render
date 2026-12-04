@@ -82,7 +82,7 @@ public class ConstantClassTransformer implements ClassFileTransformer {
             // Append FR version to watermark.
             String frVersionShort = Version.getVersion().replace("v1.", "FR");
             return new ConstantReplacer(starfarerTransformer.getTransforms(),
-                    Map.ofEntries(entry(symbols.gameVersion, symbols.gameVersion + " " + frVersionShort)));
+                    Map.ofEntries(entry(symbols.gameVersionString, symbols.gameVersionString + " " + frVersionShort)));
 
         } else if (name.equals("com.fs.starfarer.combat.entities.terrain.Planet")) {
             return new ConstantReplacer(starfarerTransformer.getTransforms(),

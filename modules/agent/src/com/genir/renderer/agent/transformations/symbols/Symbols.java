@@ -12,7 +12,8 @@ import java.util.*;
 import java.util.function.Supplier;
 
 public class Symbols {
-    public final String gameVersion;
+    public final String gameVersionString;
+    public final GameVersionEnum gameVersion;
 
     public final ClassNode TextureHandler;
     public final ClassNode TextureRepository;
@@ -183,7 +184,8 @@ public class Symbols {
         final ClassNode StandardTooltipV2 = readClassNode("com/fs/starfarer/ui/impl/StandardTooltipV2");
         final ClassNode FleetMemberView = readClassNode("com/fs/starfarer/campaign/ui/fleet/FleetMemberView");
 
-        gameVersion = (String) fieldList(Version).byName("versionString").get().value;
+        gameVersionString = (String) fieldList(Version).byName("versionString").get().value;
+        gameVersion = getVersionEnum(gameVersionString);
 
         // Classes
         TextureHandler = fieldList(Sprite).byName("texture").getTypeClass();
@@ -234,9 +236,10 @@ public class Symbols {
         StarfarerSettings_getBooleanValue = methodList(StarfarerSettings).byDesc("(Ljava/lang/String;)Z").byInstructionOwner("java/util/Map").get();
         final MethodNode BaseGameState_traverse = methodList(BaseGameState).byName("traverse").get();
         final MethodNode CombatState_traverse = methodList(CombatState).byName("traverse").get();
-        StarfarerSettings_getVSYNCOffset = optionalMethod(() -> { // Since Starsector 0.98.5a
-            return methodList(StarfarerSettings).byDesc("()F").byIsCalled(CombatState_traverse, BaseGameState_traverse).byIndex(0, 2).get();
-        });
+        StarfarerSettings_getVSYNCOffset = optionalMethod(
+                GameVersionEnum.v0_98_5a, // Since Starsector 0.98.5a
+                () -> methodList(StarfarerSettings).byDesc("()F").byIsCalled(CombatState_traverse, BaseGameState_traverse).byIndex(0, 2).get()
+        );
         ScriptStore_getScriptList = methodList(ScriptStore).bySignature("()Ljava/util/List<Ljava/lang/String;>;").get();
         ScriptStore_getPluginSet = methodList(ScriptStore).bySignature("()Ljava/util/Set<Ljava/lang/String;>;").get();
         ScriptStore_startScriptLoadingThread = methodList(ScriptStore).byDesc("()V").byInstructionOwner("java/lang/Thread").byInstructionOwner("com/fs/starfarer/loading/scripts").get();
@@ -353,11 +356,13 @@ public class Symbols {
         FontRenderer_highlightStart = fieldList(FontRenderer).byDesc("I").byIsCalled(FontRenderer_setHighlight).byIndex(0, 2).get();
         FontRenderer_highlightEnd = fieldList(FontRenderer).byDesc("I").byIsCalled(FontRenderer_setHighlight).byIndex(1, 2).get();
         FontRenderer_highlightDisabled = fieldList(FontRenderer).byDesc("Z").byIsCalled(FontRenderer_renderGlyphs, FontRenderer_setHighlightDisabled).get();
-        FontRenderer_enableWordWrap = optionalField(() -> { // Since Starsector 0.98.5a
-            final MethodNode FontRenderer_setFont = methodList(FontRenderer).byDesc("(L" + Font.name + ";)V").byNotName("<init>").get();
-            final MethodNode FontRenderer_setWordWrapEnabled = methodList(FontRenderer).byDesc("(Z)V").byIsCalled(FontRenderer_setFont).get();
-            return fieldList(FontRenderer).byDesc("Z").byIsCalled(FontRenderer_renderGlyphs, FontRenderer_setWordWrapEnabled).get();
-        });
+        FontRenderer_enableWordWrap = optionalField(
+                GameVersionEnum.v0_98_5a, // Since Starsector 0.98.5a
+                () -> {
+                    final MethodNode FontRenderer_setFont = methodList(FontRenderer).byDesc("(L" + Font.name + ";)V").byNotName("<init>").get();
+                    final MethodNode FontRenderer_setWordWrapEnabled = methodList(FontRenderer).byDesc("(Z)V").byIsCalled(FontRenderer_setFont).get();
+                    return fieldList(FontRenderer).byDesc("Z").byIsCalled(FontRenderer_renderGlyphs, FontRenderer_setWordWrapEnabled).get();
+                });
         ResourceLocation_type = fieldList(FileLoader$ResourceLocation).byDesc("L" + FileLoader$ResourceType.name + ";").get();
         ResourceLocation_path = fieldList(FileLoader$ResourceLocation).byDesc("Ljava/lang/String;").get();
         ResourceLocation_isMod = fieldList(FileLoader$ResourceLocation).byDesc("Z").get();
@@ -389,18 +394,18 @@ public class Symbols {
         return new FieldList(classNode);
     }
 
-    private MethodNode optionalMethod(Supplier<MethodNode> supplier) {
-        try {
+    private MethodNode optionalMethod(GameVersionEnum sinceVersion, Supplier<MethodNode> supplier) {
+        if (gameVersion.ordinal() >= sinceVersion.ordinal()) {
             return supplier.get();
-        } catch (AssertionError e) {
+        } else {
             return null;
         }
     }
 
-    private FieldNode optionalField(Supplier<FieldNode> supplier) {
-        try {
+    private FieldNode optionalField(GameVersionEnum sinceVersion, Supplier<FieldNode> supplier) {
+        if (gameVersion.ordinal() >= sinceVersion.ordinal()) {
             return supplier.get();
-        } catch (AssertionError e) {
+        } else {
             return null;
         }
     }
@@ -492,5 +497,21 @@ public class Symbols {
         }
 
         return false;
+    }
+
+    private GameVersionEnum getVersionEnum(String gameVersion) {
+        if (gameVersion.contains("0.98a")) {
+            return GameVersionEnum.v0_98a;
+        } else if (gameVersion.contains("0.98.5a")) {
+            return GameVersionEnum.v0_98_5a;
+        } else {
+            return GameVersionEnum.UNKNOWN;
+        }
+    }
+
+    public enum GameVersionEnum {
+        v0_98a,
+        v0_98_5a,
+        UNKNOWN // Highest enum ordinal - assume latest version.
     }
 }
