@@ -573,7 +573,7 @@ public final class GL11 {
     }
 
     public static float glGetTexEnvf(int coord, int pname) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glGetTexEnvf(int, int)");
+        return com.genir.renderer.bridge.commands.GL11.glGetTexEnvf(coord, pname);
     }
 
     public static String glGetString(int name) {
@@ -1189,7 +1189,7 @@ public final class GL11 {
     }
 
     public static void glTexEnvf(int target, int pname, float param) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glTexEnvf(int, int, float)");
+        com.genir.renderer.bridge.commands.GL11.glTexEnvf(target, pname, param);
     }
 
     public static void glTexEnvi(int target, int pname, int param) {

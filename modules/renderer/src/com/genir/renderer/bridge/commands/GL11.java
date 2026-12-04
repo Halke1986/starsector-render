@@ -1271,6 +1271,18 @@ public class GL11 {
         context.exec.execute(new glReadBuffer(mode));
     }
 
+    public static void glTexEnvf(int target, int pname, float param) {
+        record glTexEnvf(int target, int pname, float param) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                org.lwjgl.opengl.GL11.glTexEnvf(target, pname, param);
+            }
+        }
+
+        final Context context = ContextManager.getThreadContext();
+        context.exec.execute(new glTexEnvf(target, pname, param));
+    }
+
     public static void glTexEnvi(int target, int pname, int param) {
         record glTexEnvi(int target, int pname, int param) implements GLCommand {
             @Override
@@ -1610,6 +1622,18 @@ public class GL11 {
     public static boolean glIsTexture(int texture) {
         final Context context = ContextManager.getThreadContext();
         return context.textureTracker.glIsTexture(context, texture);
+    }
+
+    public static float glGetTexEnvf(int coord, int pname) {
+        record glGetTexEnvf(int coord, int pname) implements GLGetter<Float> {
+            @Override
+            public Float call(Context context) {
+                return org.lwjgl.opengl.GL11.glGetTexEnvf(coord, pname);
+            }
+        }
+
+        final Context context = ContextManager.getThreadContext();
+        return context.exec.get(new glGetTexEnvf(coord, pname));
     }
 
     /**
