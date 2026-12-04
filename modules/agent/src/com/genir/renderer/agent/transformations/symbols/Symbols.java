@@ -231,7 +231,7 @@ public class Symbols {
         final MethodNode BaseGameState_traverse = methodList(BaseGameState).byName("traverse").get();
         final MethodNode CombatState_traverse = methodList(CombatState).byName("traverse").get();
         StarfarerSettings_getVSYNCOffset = optionalMethod(() -> { // Since Starsector 0.98.5a
-            return methodList(StarfarerSettings).byDesc("()F").byIsCalled(CombatState_traverse, BaseGameState_traverse).byIndex(0, 1).get();
+            return methodList(StarfarerSettings).byDesc("()F").byIsCalled(CombatState_traverse, BaseGameState_traverse).byIndex(0, 2).get();
         });
         ScriptStore_getScriptList = methodList(ScriptStore).bySignature("()Ljava/util/List<Ljava/lang/String;>;").get();
         ScriptStore_getPluginSet = methodList(ScriptStore).bySignature("()Ljava/util/Set<Ljava/lang/String;>;").get();

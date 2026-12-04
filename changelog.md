@@ -1,3 +1,5 @@
+- Fixed an issue that could lead to game slowdown without FPS drop when using Vsync. Reported by Singpizza.
+
 v1.0.7
 
 - Added compatibility with Halo Industries. Incompatibility reported by Nightfall Gemini.
@@ -18,7 +20,7 @@ v1.0.4rc2
 
 - Fixed an issue where some stars were not being rendered. Reported by Voidwitch, Raccoon AltCat and kadra,  I AIN'T SHIT.
 - Fixed a number of issues related to text rendering. Reported by kadra,  I AIN'T SHIT.
-
+    
 v1.0.4rc1
 
 - Optimized planet rendering performance.
