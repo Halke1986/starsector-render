@@ -1,4 +1,8 @@
+v1.0.7
+
 - Added compatibility with Halo Industries. Incompatibility reported by Nightfall Gemini.
+- Added support for OpenGL ARBFramebufferObject and EXTFramebufferObject extensions, required by Indevo and Graphicslib.
+- Minor performance and stability improvements.
 
 v1.0.6
 

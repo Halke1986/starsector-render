@@ -2,6 +2,6 @@ package com.genir.renderer;
 
 public class Version {
     public static String getVersion() {
-        return "v1.0.6";
+        return "v1.0.7";
     }
 }
