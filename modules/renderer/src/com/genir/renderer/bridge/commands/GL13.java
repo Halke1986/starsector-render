@@ -2,7 +2,7 @@ package com.genir.renderer.bridge.commands;
 
 import com.genir.renderer.bridge.context.Context;
 import com.genir.renderer.bridge.context.ContextManager;
-import com.genir.renderer.bridge.context.TextureUnit;
+import com.genir.renderer.bridge.context.TextureUnitEnum;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.pool.BufferPool;
 import com.genir.renderer.bridge.pool.BufferSnapshot;
@@ -71,7 +71,7 @@ public class GL13 {
         // At present, the supported operation has no effect.
         Assert.supported(texture, org.lwjgl.opengl.GL13.GL_TEXTURE0, "glClientActiveTexture$texture");
 
-        if (TextureUnit.getIndex(texture) == -1) {
+        if (TextureUnitEnum.getIndex(texture) == -1) {
             return;
         }
 

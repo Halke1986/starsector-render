@@ -1,6 +1,6 @@
 package com.genir.renderer.bridge.context.stall;
 
-import com.genir.renderer.bridge.context.TextureUnit;
+import com.genir.renderer.bridge.context.TextureUnitEnum;
 import org.lwjgl.opengl.*;
 
 import java.util.Arrays;
@@ -117,7 +117,7 @@ public class AttribState {
             texture2DUnit0 = 0;
         }
 
-        int textureUnitIndex = TextureUnit.getIndex(textureUnit);
+        int textureUnitIndex = TextureUnitEnum.getIndex(textureUnit);
         int unitOffset = textureUnitIndex * TEXTURE_TARGETS_NUM;
         for (int i = 0; i < TEXTURE_TARGETS_NUM; i++) {
             int key = unitOffset + i;
@@ -219,7 +219,7 @@ public class AttribState {
             return;
         }
 
-        int key = TextureUnit.getIndex(activeTexture);
+        int key = TextureUnitEnum.getIndex(activeTexture);
 
         // Incorrect parameters.
         if (key == -1) {
@@ -262,7 +262,7 @@ public class AttribState {
 
         }
 
-        int key = TextureUnit.getIndex(activeTexture);
+        int key = TextureUnitEnum.getIndex(activeTexture);
 
         // Incorrect parameters.
         if (key == -1) {
@@ -376,7 +376,7 @@ public class AttribState {
 
     private static int textureKey(int target, int activeTexture) {
         int x = textureTargetIndex(target);
-        int y = TextureUnit.getIndex(activeTexture);
+        int y = TextureUnitEnum.getIndex(activeTexture);
 
         if (x == -1 || y == -1) {
             return -1;
