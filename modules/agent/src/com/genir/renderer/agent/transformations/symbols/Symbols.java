@@ -12,6 +12,8 @@ import java.util.*;
 import java.util.function.Supplier;
 
 public class Symbols {
+    public final String gameVersion;
+
     public final ClassNode TextureHandler;
     public final ClassNode TextureRepository;
     public final ClassNode FileLoader;
@@ -180,6 +182,8 @@ public class Symbols {
         final ClassNode CampaignFloatingText = readClassNode("com/fs/starfarer/campaign/fleet/CampaignFloatingText");
         final ClassNode StandardTooltipV2 = readClassNode("com/fs/starfarer/ui/impl/StandardTooltipV2");
         final ClassNode FleetMemberView = readClassNode("com/fs/starfarer/campaign/ui/fleet/FleetMemberView");
+
+        gameVersion = (String) fieldList(Version).byName("versionString").get().value;
 
         // Classes
         TextureHandler = fieldList(Sprite).byName("texture").getTypeClass();

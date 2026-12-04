@@ -3,6 +3,7 @@ package com.genir.renderer.agent.transformations.constants;
 import com.genir.renderer.Version;
 import com.genir.renderer.agent.ClassName;
 import com.genir.renderer.agent.transformations.symbols.CommonTransformers;
+import com.genir.renderer.agent.transformations.symbols.Symbols;
 import com.genir.renderer.agent.transformations.symbols.Transformations;
 
 import java.lang.instrument.ClassFileTransformer;
@@ -13,6 +14,7 @@ import java.util.Map;
 import static java.util.Map.entry;
 
 public class ConstantClassTransformer implements ClassFileTransformer {
+    private final Symbols symbols;
     private final Transformations transformations;
 
     private final ConstantReplacer scriptTransformer;
@@ -21,7 +23,12 @@ public class ConstantClassTransformer implements ClassFileTransformer {
     private final ConstantReplacer frTransformer;
     private final ConstantReplacer starfarerTransformer;
 
-    public ConstantClassTransformer(Transformations transformations, CommonTransformers common) {
+    public ConstantClassTransformer(
+            Symbols symbols,
+            Transformations transformations,
+            CommonTransformers common
+    ) {
+        this.symbols = symbols;
         this.transformations = transformations;
 
         this.scriptTransformer = new ConstantReplacer(transformations.opengl);
@@ -75,16 +82,7 @@ public class ConstantClassTransformer implements ClassFileTransformer {
             // Append FR version to watermark.
             String frVersionShort = Version.getVersion().replace("v1.", "FR");
             return new ConstantReplacer(starfarerTransformer.getTransforms(),
-                    // TODO automate
-                    Map.ofEntries(entry("Starsector 0.98a-RC8", "Starsector 0.98a-RC8 " + frVersionShort)),
-                    Map.ofEntries(entry("Starsector 0.98.5a-RC3", "Starsector 0.98.5a-RC3 " + frVersionShort)),
-                    Map.ofEntries(entry("Starsector 0.98.5a-RC4", "Starsector 0.98.5a-RC4 " + frVersionShort)),
-                    Map.ofEntries(entry("Starsector 0.98.5a-RC5", "Starsector 0.98.5a-RC5 " + frVersionShort)),
-                    Map.ofEntries(entry("Starsector 0.98.5a-RC6", "Starsector 0.98.5a-RC6 " + frVersionShort)),
-                    Map.ofEntries(entry("Starsector 0.98.5a-RC7", "Starsector 0.98.5a-RC7 " + frVersionShort)),
-                    Map.ofEntries(entry("Starsector 0.98.5a-RC8", "Starsector 0.98.5a-RC8 " + frVersionShort)),
-                    Map.ofEntries(entry("Starsector 0.98.5a-RC9", "Starsector 0.98.5a-RC9 " + frVersionShort))
-            );
+                    Map.ofEntries(entry(symbols.gameVersion, symbols.gameVersion + " " + frVersionShort)));
 
         } else if (name.equals("com.fs.starfarer.combat.entities.terrain.Planet")) {
             return new ConstantReplacer(starfarerTransformer.getTransforms(),

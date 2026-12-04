@@ -19,7 +19,7 @@ public class TransformerAdder implements Consumer<Object> {
         var transformations = new Transformations(symbols);
         var commonTransformers = new CommonTransformers(transformations);
 
-        var constantClassTransformer = new ConstantClassTransformer(transformations, commonTransformers);
+        var constantClassTransformer = new ConstantClassTransformer(symbols, transformations, commonTransformers);
         var bytecodeClassTransformer = new BytecodeClassTransformer(symbols, commonTransformers);
         var illegalClassTransformer = new IllegalClassTransformer();
 
