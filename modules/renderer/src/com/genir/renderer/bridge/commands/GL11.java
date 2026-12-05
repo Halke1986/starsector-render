@@ -1280,6 +1280,7 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
+        context.attribTracker.glTexEnvf(target, pname, param);
         context.exec.execute(new glTexEnvf(target, pname, param));
     }
 
@@ -1633,6 +1634,13 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
+
+        Float result = context.attribTracker.glGetTexEnvf(coord, pname);
+        if (result != null) {
+            return result;
+        }
+
+        // Fallback to blocking call.
         return context.exec.get(new glGetTexEnvf(coord, pname));
     }
 

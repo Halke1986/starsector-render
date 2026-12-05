@@ -177,6 +177,13 @@ public class AttribState {
         scissorBox = new Box(x, y, width, height);
     }
 
+    public void glTexEnvf(int target, int pname, float param) {
+        if (target == GL14.GL_TEXTURE_FILTER_CONTROL && pname == GL14.GL_TEXTURE_LOD_BIAS) {
+            TextureUnit unit = getTextureUnit(activeTexture);
+            unit.filterLoDBias = param;
+        }
+    }
+
     private void setEnable(int cap, boolean value) {
         switch (cap) {
             case GL11.GL_STENCIL_TEST:
@@ -252,6 +259,16 @@ public class AttribState {
         return getEnableTexture2D(activeTexture);
     }
 
+    public Float glGetTexEnvf(int coord, int pname) {
+        if (coord == GL14.GL_TEXTURE_FILTER_CONTROL && pname == GL14.GL_TEXTURE_LOD_BIAS) {
+            TextureUnit unit = getTextureUnit(activeTexture);
+            return unit.filterLoDBias;
+        }
+
+        // Unhandled parameter.
+        return null;
+    }
+
     //
     // Overwrite
     //
@@ -316,7 +333,7 @@ public class AttribState {
     private void overwriteTextureBit(AttribState source) {
         activeTexture = source.activeTexture;
 
-        overwriteTextureUnits(source,  GL11.GL_TEXTURE_BIT);
+        overwriteTextureUnits(source, GL11.GL_TEXTURE_BIT);
     }
 
     private void overwriteColorBufferBit(AttribState source) {
@@ -495,6 +512,7 @@ public class AttribState {
     public static class TextureUnit {
         public boolean enableTexture2D = false;   // GL11.GL_TEXTURE_2D, also GL_ENABLE_BIT
         public int[] textures = new int[0];
+        public float filterLoDBias = 0;
 
         public void overwriteWith(TextureUnit source, int attribMask) {
             if ((attribMask & (GL11.GL_ENABLE_BIT | GL11.GL_TEXTURE_BIT)) != 0) {
@@ -503,6 +521,7 @@ public class AttribState {
 
             if ((attribMask & GL11.GL_TEXTURE_BIT) != 0) {
                 textures = source != null ? Arrays.copyOf(source.textures, source.textures.length) : new int[0];
+                filterLoDBias = source != null ? source.filterLoDBias : 0;
             }
         }
     }
