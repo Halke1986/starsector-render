@@ -151,8 +151,6 @@ public class CombatEngine {
             return;
         }
 
-        unlockParticleLimit();
-
         renderLayer(CombatEngineLayers.BELOW_PLANETS);
         renderLayer(CombatEngineLayers.PLANET_LAYER);
         renderLayer(CombatEngineLayers.ABOVE_PLANETS);
@@ -225,30 +223,5 @@ public class CombatEngine {
             case "NegativeNebulaParticles" -> getNegativeNebulaParticles().render(0F, 0F);
             case "NegativeSwirlyNebulaParticles" -> getNegativeSwirlyNebulaParticles().render(0F, 0F);
         }
-    }
-
-    /**
-     * ADDED METHOD
-     */
-    private void unlockParticleLimit() {
-        int NO_LIMIT = Integer.MAX_VALUE;
-
-        if (getGlowyContrailParticles().getLimit() == NO_LIMIT) {
-            return;
-        }
-
-        getGlowyContrailParticles().setLimit(NO_LIMIT);
-        getSmokyContrailParticles().setLimit(NO_LIMIT);
-        getSmoothParticles().setLimit(NO_LIMIT);
-        getNebulaParticles().setLimit(NO_LIMIT);
-        getNebulaSmoothParticles().setLimit(NO_LIMIT);
-        getSwirlyNebulaParticles().setLimit(NO_LIMIT);
-        getExplosionParticles().setLimit(NO_LIMIT);
-        getSmokeParticles().setLimit(NO_LIMIT);
-        getNebulaSmokeParticles().setLimit(NO_LIMIT);
-        CombatEngine_hitParticlesGroup.setLimit(NO_LIMIT);
-        getNegativeParticles().setLimit(NO_LIMIT);
-        getNegativeNebulaParticles().setLimit(NO_LIMIT);
-        getNegativeSwirlyNebulaParticles().setLimit(NO_LIMIT);
     }
 }
