@@ -130,6 +130,10 @@ public class AttribState {
     }
 
     public void glActiveTexture(int mode) {
+        if (getTextureUnit(mode) == null) {
+            return; // Incorrect textureUnit parameter.
+        }
+
         activeTexture = mode;
     }
 
@@ -202,6 +206,10 @@ public class AttribState {
 
     public void setEnableTexture2D(boolean value, int textureUnit) {
         TextureUnit unit = getTextureUnit(textureUnit);
+        if (unit == null) {
+            return; // Incorrect textureUnit parameter.
+        }
+
         unit.enableTexture2D = value;
     }
 
@@ -489,7 +497,7 @@ public class AttribState {
         public int[] textures = new int[0];
 
         public void overwriteWith(TextureUnit source, int attribMask) {
-            if ((attribMask & GL11.GL_ENABLE_BIT) != 0) {
+            if ((attribMask & (GL11.GL_ENABLE_BIT | GL11.GL_TEXTURE_BIT)) != 0) {
                 enableTexture2D = source != null ? source.enableTexture2D : false;
             }
 
