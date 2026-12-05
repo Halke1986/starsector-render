@@ -1193,7 +1193,8 @@ public final class GL11 {
     }
 
     public static void glTexEnvi(int target, int pname, int param) {
-        com.genir.renderer.bridge.commands.GL11.glTexEnvi(target, pname, param);
+        // All correct param values are directly representble with float.
+        com.genir.renderer.bridge.commands.GL11.glTexEnvf(target, pname, param);
     }
 
     public static void glTexEnv(int target, int pname, FloatBuffer params) {

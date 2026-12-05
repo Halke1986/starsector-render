@@ -189,6 +189,24 @@ public class AttribTracker {
         return result;
     }
 
+    public Float glGetTexEnvf(int coord, int pname) {
+        record AttribTracker$glGetTexEnvf(int coord, int pname, float expected) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                float actual = org.lwjgl.opengl.GL11.glGetTexEnvf(coord, pname);
+                Assert.glValue(expected, actual, this);
+            }
+        }
+
+        Float result = state.glGetTexEnvf(coord, pname);
+        if (result == null) {
+            return null;
+        }
+
+        exec.execute(new AttribTracker$glGetTexEnvf(coord, pname, result));
+        return result;
+    }
+
     //
     // GL calls.
     //
@@ -268,5 +286,9 @@ public class AttribTracker {
 
     public void glBlendEquationSeparatei(int buf, int modeRGB, int modeAlpha) {
         state.glBlendEquationSeparatei(buf, modeRGB, modeAlpha);
+    }
+
+    public void glTexEnvf(int target, int pname, float param) {
+        state.glTexEnvf(target, pname, param);
     }
 }

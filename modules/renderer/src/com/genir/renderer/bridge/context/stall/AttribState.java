@@ -1,6 +1,6 @@
 package com.genir.renderer.bridge.context.stall;
 
-import com.genir.renderer.bridge.context.TextureUnit;
+import com.genir.renderer.bridge.context.TextureUnitEnum;
 import org.lwjgl.opengl.*;
 
 import java.util.Arrays;
@@ -39,10 +39,7 @@ public class AttribState {
 
     // GL_TEXTURE_BIT
     public int activeTexture = GL13.GL_TEXTURE0;
-    public boolean enableTexture2DUnit0 = false;   // GL11.GL_TEXTURE_2D, also GL_ENABLE_BIT
-    public int texture2DUnit0 = 0;
-    private boolean[] enableTexture2DOther = new boolean[0];
-    private int[] textureOther = new int[0];
+    public TextureUnit[] textureUnits = {new TextureUnit()}; // also GL_ENABLE_BIT
 
     // GL_TRANSFORM_BIT
     public int matrixMode = GL11.GL_MODELVIEW;
@@ -92,57 +89,51 @@ public class AttribState {
     }
 
     public void glBindTexture(int textureUnit, int target, int texture) {
-        if (target == GL11.GL_TEXTURE_2D && textureUnit == GL13.GL_TEXTURE0) {
-            texture2DUnit0 = texture;
-            return;
+        TextureUnit unit = getTextureUnit(textureUnit);
+        if (unit == null) {
+            return; // Incorrect textureUnit parameter.
         }
 
-        int key = textureKey(target, textureUnit);
-
-        // Incorrect parameters.
-        if (key == -1) {
-            return;
+        int targetIdx = textureTargetIndex(target);
+        if (targetIdx == -1) {
+            return; // Incorrect target parameter.
         }
 
-        if (textureOther.length <= key) {
-            textureOther = Arrays.copyOf(textureOther, key + 1);
+        if (unit.textures.length <= targetIdx) {
+            unit.textures = Arrays.copyOf(unit.textures, targetIdx + 1);
         }
 
-        textureOther[key] = texture;
+        unit.textures[targetIdx] = texture;
     }
 
     // Unbind all targets in the given unit.
     public void unbindAllTextures(int textureUnit) {
-        if (textureUnit == GL13.GL_TEXTURE0) {
-            texture2DUnit0 = 0;
+        TextureUnit unit = getTextureUnitIfExists(textureUnit);
+        if (unit == null) {
+            return;
         }
 
-        int textureUnitIndex = TextureUnit.getIndex(textureUnit);
-        int unitOffset = textureUnitIndex * TEXTURE_TARGETS_NUM;
-        for (int i = 0; i < TEXTURE_TARGETS_NUM; i++) {
-            int key = unitOffset + i;
-
-            if (key >= textureOther.length) {
-                break;
-            }
-
-            textureOther[key] = 0;
+        for (int i = 0; i < unit.textures.length; i++) {
+            unit.textures[i] = 0;
         }
     }
 
     public void glDeleteTextures(int texture) {
-        if (texture == texture2DUnit0) {
-            texture2DUnit0 = 0;
-        }
-
-        for (int i = 0; i < textureOther.length; i++) {
-            if (textureOther[i] == texture) {
-                textureOther[i] = 0;
+        for (int i = 0; i < textureUnits.length; i++) {
+            int[] textures = textureUnits[i].textures;
+            for (int j = 0; j < textures.length; j++) {
+                if (textures[j] == texture) {
+                    textures[j] = 0;
+                }
             }
         }
     }
 
     public void glActiveTexture(int mode) {
+        if (getTextureUnit(mode) == null) {
+            return; // Incorrect textureUnit parameter.
+        }
+
         activeTexture = mode;
     }
 
@@ -186,6 +177,13 @@ public class AttribState {
         scissorBox = new Box(x, y, width, height);
     }
 
+    public void glTexEnvf(int target, int pname, float param) {
+        if (target == GL14.GL_TEXTURE_FILTER_CONTROL && pname == GL14.GL_TEXTURE_LOD_BIAS) {
+            TextureUnit unit = getTextureUnit(activeTexture);
+            unit.filterLoDBias = param;
+        }
+    }
+
     private void setEnable(int cap, boolean value) {
         switch (cap) {
             case GL11.GL_STENCIL_TEST:
@@ -213,24 +211,17 @@ public class AttribState {
         }
     }
 
+    public void setEnableTexture2D(boolean value, int textureUnit) {
+        TextureUnit unit = getTextureUnit(textureUnit);
+        if (unit == null) {
+            return; // Incorrect textureUnit parameter.
+        }
+
+        unit.enableTexture2D = value;
+    }
+
     private void setEnableTexture2D(boolean value) {
-        if (activeTexture == GL13.GL_TEXTURE0) {
-            enableTexture2DUnit0 = value;
-            return;
-        }
-
-        int key = TextureUnit.getIndex(activeTexture);
-
-        // Incorrect parameters.
-        if (key == -1) {
-            return;
-        }
-
-        if (enableTexture2DOther.length <= key) {
-            enableTexture2DOther = Arrays.copyOf(enableTexture2DOther, key + 1);
-        }
-
-        enableTexture2DOther[key] = value;
+        setEnableTexture2D(value, activeTexture);
     }
 
     //
@@ -238,42 +229,44 @@ public class AttribState {
     //
 
     public int getBoundTexture(int target) {
-        if (target == GL11.GL_TEXTURE_2D && activeTexture == GL13.GL_TEXTURE0) {
-            return texture2DUnit0;
-        }
-
-        int key = textureKey(target, activeTexture);
-
-        // Incorrect parameters.
-        if (key == -1) {
+        TextureUnit unit = getTextureUnitIfExists(activeTexture);
+        if (unit == null) {
             return 0;
         }
 
-        if (textureOther.length <= key) {
+        int targetIdx = textureTargetIndex(target);
+        if (targetIdx == -1) {
+            return 0; // Incorrect target parameter.
+        }
+
+        if (unit.textures.length <= targetIdx) {
             return 0;
         }
 
-        return textureOther[key];
+        return unit.textures[targetIdx];
+    }
+
+    public boolean getEnableTexture2D(int textureUnit) {
+        TextureUnit unit = getTextureUnitIfExists(textureUnit);
+        if (unit == null) {
+            return false;
+        }
+
+        return unit.enableTexture2D;
     }
 
     public boolean getEnableTexture2D() {
-        if (activeTexture == GL13.GL_TEXTURE0) {
-            return enableTexture2DUnit0;
+        return getEnableTexture2D(activeTexture);
+    }
 
+    public Float glGetTexEnvf(int coord, int pname) {
+        if (coord == GL14.GL_TEXTURE_FILTER_CONTROL && pname == GL14.GL_TEXTURE_LOD_BIAS) {
+            TextureUnit unit = getTextureUnit(activeTexture);
+            return unit.filterLoDBias;
         }
 
-        int key = TextureUnit.getIndex(activeTexture);
-
-        // Incorrect parameters.
-        if (key == -1) {
-            return false;
-        }
-
-        if (enableTexture2DOther.length <= key) {
-            return false;
-        }
-
-        return enableTexture2DOther[key];
+        // Unhandled parameter.
+        return null;
     }
 
     //
@@ -322,8 +315,6 @@ public class AttribState {
     private void overwriteEnableBit(AttribState source) {
         enableStencilTest = source.enableStencilTest;
         enableAlphaTest = source.enableAlphaTest;
-        enableTexture2DUnit0 = source.enableTexture2DUnit0;
-        enableTexture2DOther = Arrays.copyOf(source.enableTexture2DOther, source.enableTexture2DOther.length);
         enableLighting = source.enableLighting;
         enableScissorTest = source.enableScissorTest;
         enableCullFace = source.enableCullFace;
@@ -335,12 +326,14 @@ public class AttribState {
             enable.overwriteWith(entry.getValue());
             enableBlendi.put(entry.getKey(), enable);
         }
+
+        overwriteTextureUnits(source, GL11.GL_ENABLE_BIT);
     }
 
     private void overwriteTextureBit(AttribState source) {
-        textureOther = Arrays.copyOf(source.textureOther, source.textureOther.length);
-        texture2DUnit0 = source.texture2DUnit0;
         activeTexture = source.activeTexture;
+
+        overwriteTextureUnits(source, GL11.GL_TEXTURE_BIT);
     }
 
     private void overwriteColorBufferBit(AttribState source) {
@@ -374,9 +367,53 @@ public class AttribState {
         }
     }
 
+    private void overwriteTextureUnits(AttribState source, int attribMask) {
+        resizeTextureUnits(source.textureUnits.length);
+
+        for (int i = 0; i < textureUnits.length; i++) {
+            TextureUnit sourceUnit = i < source.textureUnits.length ? source.textureUnits[i] : null;
+            textureUnits[i].overwriteWith(sourceUnit, attribMask);
+        }
+    }
+
+    private TextureUnit getTextureUnit(int textureUnitEnum) {
+        int textureUnitIdx = TextureUnitEnum.getIndex(textureUnitEnum);
+        if (textureUnitIdx == -1) {
+            return null;
+        }
+
+        resizeTextureUnits(textureUnitIdx + 1);
+        return textureUnits[textureUnitIdx];
+    }
+
+    private void resizeTextureUnits(int size) {
+        if (textureUnits.length < size) {
+            textureUnits = Arrays.copyOf(textureUnits, size);
+
+            for (int i = 0; i < textureUnits.length; i++) {
+                if (textureUnits[i] == null) {
+                    textureUnits[i] = new TextureUnit();
+                }
+            }
+        }
+    }
+
+    private TextureUnit getTextureUnitIfExists(int textureUnitEnum) {
+        int textureUnitIdx = TextureUnitEnum.getIndex(textureUnitEnum);
+        if (textureUnitIdx == -1) {
+            return null;
+        }
+
+        if (textureUnits.length <= textureUnitIdx) {
+            return null;
+        }
+
+        return textureUnits[textureUnitIdx];
+    }
+
     private static int textureKey(int target, int activeTexture) {
         int x = textureTargetIndex(target);
-        int y = TextureUnit.getIndex(activeTexture);
+        int y = TextureUnitEnum.getIndex(activeTexture);
 
         if (x == -1 || y == -1) {
             return -1;
@@ -470,5 +507,22 @@ public class AttribState {
     }
 
     public record Snapshot(AttribState state, int attribMask) {
+    }
+
+    public static class TextureUnit {
+        public boolean enableTexture2D = false;   // GL11.GL_TEXTURE_2D, also GL_ENABLE_BIT
+        public int[] textures = new int[0];
+        public float filterLoDBias = 0;
+
+        public void overwriteWith(TextureUnit source, int attribMask) {
+            if ((attribMask & (GL11.GL_ENABLE_BIT | GL11.GL_TEXTURE_BIT)) != 0) {
+                enableTexture2D = source != null ? source.enableTexture2D : false;
+            }
+
+            if ((attribMask & GL11.GL_TEXTURE_BIT) != 0) {
+                textures = source != null ? Arrays.copyOf(source.textures, source.textures.length) : new int[0];
+                filterLoDBias = source != null ? source.filterLoDBias : 0;
+            }
+        }
     }
 }

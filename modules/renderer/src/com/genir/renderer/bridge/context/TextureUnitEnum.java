@@ -2,7 +2,7 @@ package com.genir.renderer.bridge.context;
 
 import org.lwjgl.opengl.GL13;
 
-public class TextureUnit {
+public class TextureUnitEnum {
     public static int getIndex(int textureUnitEnum) {
         return switch (textureUnitEnum) {
             case GL13.GL_TEXTURE0 -> 0;

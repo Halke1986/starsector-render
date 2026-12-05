@@ -2,7 +2,7 @@ package com.genir.renderer.bridge.commands;
 
 import com.genir.renderer.bridge.context.Context;
 import com.genir.renderer.bridge.context.ContextManager;
-import com.genir.renderer.bridge.context.TextureUnit;
+import com.genir.renderer.bridge.context.TextureUnitEnum;
 import com.genir.renderer.bridge.interfaces.DebugString;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.pool.BufferPool;
@@ -91,7 +91,7 @@ public class GL44 {
         for (int u = 0; u < count; u++) {
             int texture = reader == null ? 0 : reader.get();
             int target = context.textureTracker.getTextureTarget(texture);
-            int textureUnit = TextureUnit.getEnum(u + first);
+            int textureUnit = TextureUnitEnum.getEnum(u + first);
 
             targets[u] = target;
 

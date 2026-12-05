@@ -1280,19 +1280,8 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
+        context.attribTracker.glTexEnvf(target, pname, param);
         context.exec.execute(new glTexEnvf(target, pname, param));
-    }
-
-    public static void glTexEnvi(int target, int pname, int param) {
-        record glTexEnvi(int target, int pname, int param) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL11.glTexEnvi(target, pname, param);
-            }
-        }
-
-        final Context context = ContextManager.getThreadContext();
-        context.exec.execute(new glTexEnvi(target, pname, param));
     }
 
     public static void glClearDepth(double depth) {
@@ -1633,6 +1622,13 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
+
+        Float result = context.attribTracker.glGetTexEnvf(coord, pname);
+        if (result != null) {
+            return result;
+        }
+
+        // Fallback to blocking call.
         return context.exec.get(new glGetTexEnvf(coord, pname));
     }
 
