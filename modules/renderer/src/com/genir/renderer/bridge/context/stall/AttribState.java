@@ -39,9 +39,7 @@ public class AttribState {
 
     // GL_TEXTURE_BIT
     public int activeTexture = GL13.GL_TEXTURE0;
-    public boolean enableTexture2DUnit0 = false;   // GL11.GL_TEXTURE_2D, also GL_ENABLE_BIT
-    public int texture2DUnit0 = 0;
-    public TextureUnit[] textureUnits = new TextureUnit[0];
+    public TextureUnit[] textureUnits = {new TextureUnit()}; // also GL_ENABLE_BIT
 
     // GL_TRANSFORM_BIT
     public int matrixMode = GL11.GL_MODELVIEW;
@@ -91,11 +89,6 @@ public class AttribState {
     }
 
     public void glBindTexture(int textureUnit, int target, int texture) {
-        if (target == GL11.GL_TEXTURE_2D && textureUnit == GL13.GL_TEXTURE0) {
-            texture2DUnit0 = texture;
-            return;
-        }
-
         TextureUnit unit = getTextureUnit(textureUnit);
         if (unit == null) {
             return; // Incorrect textureUnit parameter.
@@ -115,10 +108,6 @@ public class AttribState {
 
     // Unbind all targets in the given unit.
     public void unbindAllTextures(int textureUnit) {
-        if (textureUnit == GL13.GL_TEXTURE0) {
-            texture2DUnit0 = 0;
-        }
-
         TextureUnit unit = getTextureUnitIfExists(textureUnit);
         if (unit == null) {
             return;
@@ -130,10 +119,6 @@ public class AttribState {
     }
 
     public void glDeleteTextures(int texture) {
-        if (texture == texture2DUnit0) {
-            texture2DUnit0 = 0;
-        }
-
         for (int i = 0; i < textureUnits.length; i++) {
             int[] textures = textureUnits[i].textures;
             for (int j = 0; j < textures.length; j++) {
@@ -215,15 +200,13 @@ public class AttribState {
         }
     }
 
-    private void setEnableTexture2D(boolean value) {
-        if (activeTexture == GL13.GL_TEXTURE0) {
-            enableTexture2DUnit0 = value;
-            return;
-        }
-
-
-        TextureUnit unit = getTextureUnit(activeTexture);
+    public void setEnableTexture2D(boolean value, int textureUnit) {
+        TextureUnit unit = getTextureUnit(textureUnit);
         unit.enableTexture2D = value;
+    }
+
+    private void setEnableTexture2D(boolean value) {
+        setEnableTexture2D(value, activeTexture);
     }
 
     //
@@ -231,10 +214,6 @@ public class AttribState {
     //
 
     public int getBoundTexture(int target) {
-        if (target == GL11.GL_TEXTURE_2D && activeTexture == GL13.GL_TEXTURE0) {
-            return texture2DUnit0;
-        }
-
         TextureUnit unit = getTextureUnitIfExists(activeTexture);
         if (unit == null) {
             return 0;
@@ -252,17 +231,17 @@ public class AttribState {
         return unit.textures[targetIdx];
     }
 
-    public boolean getEnableTexture2D() {
-        if (activeTexture == GL13.GL_TEXTURE0) {
-            return enableTexture2DUnit0;
-        }
-
-        TextureUnit unit = getTextureUnitIfExists(activeTexture);
+    public boolean getEnableTexture2D(int textureUnit) {
+        TextureUnit unit = getTextureUnitIfExists(textureUnit);
         if (unit == null) {
             return false;
         }
 
         return unit.enableTexture2D;
+    }
+
+    public boolean getEnableTexture2D() {
+        return getEnableTexture2D(activeTexture);
     }
 
     //
@@ -311,7 +290,6 @@ public class AttribState {
     private void overwriteEnableBit(AttribState source) {
         enableStencilTest = source.enableStencilTest;
         enableAlphaTest = source.enableAlphaTest;
-        enableTexture2DUnit0 = source.enableTexture2DUnit0;
         enableLighting = source.enableLighting;
         enableScissorTest = source.enableScissorTest;
         enableCullFace = source.enableCullFace;
@@ -328,7 +306,6 @@ public class AttribState {
     }
 
     private void overwriteTextureBit(AttribState source) {
-        texture2DUnit0 = source.texture2DUnit0;
         activeTexture = source.activeTexture;
 
         overwriteTextureUnits(source,  GL11.GL_TEXTURE_BIT);
@@ -375,7 +352,7 @@ public class AttribState {
     }
 
     private TextureUnit getTextureUnit(int textureUnitEnum) {
-        int textureUnitIdx = TextureUnitEnum.getIndex(activeTexture);
+        int textureUnitIdx = TextureUnitEnum.getIndex(textureUnitEnum);
         if (textureUnitIdx == -1) {
             return null;
         }
@@ -385,7 +362,7 @@ public class AttribState {
     }
 
     private void resizeTextureUnits(int size) {
-        if (textureUnits.length <= size) {
+        if (textureUnits.length < size) {
             textureUnits = Arrays.copyOf(textureUnits, size);
 
             for (int i = 0; i < textureUnits.length; i++) {
@@ -397,7 +374,7 @@ public class AttribState {
     }
 
     private TextureUnit getTextureUnitIfExists(int textureUnitEnum) {
-        int textureUnitIdx = TextureUnitEnum.getIndex(activeTexture);
+        int textureUnitIdx = TextureUnitEnum.getIndex(textureUnitEnum);
         if (textureUnitIdx == -1) {
             return null;
         }

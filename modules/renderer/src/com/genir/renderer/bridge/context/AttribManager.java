@@ -169,7 +169,8 @@ public class AttribManager {
 
     private void applyTexture(AttribState expected) {
         // No changes required.
-        if (actual.enableTexture2DUnit0 == expected.enableTexture2DUnit0) {
+        boolean expectedEnableTexture2DUnit0 = expected.getEnableTexture2D(GL13.GL_TEXTURE0);
+        if (actual.getEnableTexture2D(GL13.GL_TEXTURE0) == expectedEnableTexture2DUnit0) {
             return;
         }
 
@@ -178,9 +179,9 @@ public class AttribManager {
             org.lwjgl.opengl.GL13.glActiveTexture(GL13.GL_TEXTURE0);
         }
 
-        if (actual.enableTexture2DUnit0 != expected.enableTexture2DUnit0) {
-            actual.enableTexture2DUnit0 = expected.enableTexture2DUnit0;
-            execGlEnableDisable(GL11.GL_TEXTURE_2D, expected.enableTexture2DUnit0);
+        if (actual.getEnableTexture2D(GL13.GL_TEXTURE0) != expectedEnableTexture2DUnit0) {
+            actual.setEnableTexture2D(expectedEnableTexture2DUnit0, GL13.GL_TEXTURE0);
+            execGlEnableDisable(GL11.GL_TEXTURE_2D, expectedEnableTexture2DUnit0);
         }
 
         // Cleanup texture unit.
