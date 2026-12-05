@@ -6,12 +6,21 @@ import com.fs.starfarer.combat.CombatViewport;
 import com.fs.starfarer.renderers.FloatingTextManager;
 import com.fs.starfarer.renderers.damage.DebrisParticleSystem;
 import com.fs.starfarer.renderers.damage.ExplosionParticleSystem;
+import com.fs.starfarer.util.input.InputList;
+import com.genir.renderer.bridge.context.Context;
+import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.overrides.render.particle.DynamicParticleGroup;
 
 /**
  * OVERRIDES com.fs.starfarer.combat.CombatEngine
  */
 public class CombatEngine {
+    /**
+     * STUB
+     */
+    public void advance_vanilla(float dt, InputList inputList) {
+    }
+
     /**
      * STUB
      */
@@ -141,6 +150,18 @@ public class CombatEngine {
      */
     public FloatingTextManager getFloatingTextManager() {
         return null;
+    }
+
+    /**
+     * REPLACED METHOD
+     */
+    public void advance(float dt, InputList inputList) {
+        final Context context = ContextManager.getThreadContext();
+        if (context.mainProfilerFrame != null) {
+            context.mainProfilerFrame.addDtTime((long) (dt * 1_000_000));
+        }
+
+        advance_vanilla(dt, inputList);
     }
 
     /**

@@ -49,6 +49,7 @@ public class Symbols {
     public final ClassNode Bounds;
     public final ClassNode BoundsSegment;
     public final ClassNode StarfarerSettings$SettingsAPIImpl;
+    public final ClassNode InputList;
 
     public final MethodNode TextureRepository_addTexture;
     public final MethodNode TextureRepository_getTextureLoader;
@@ -119,6 +120,7 @@ public class Symbols {
     public final MethodNode Glyph_getTexY;
     public final MethodNode Glyph_getTexHeight;
     public final MethodNode Glyph_getTexWidth;
+    public final MethodNode CombatEngine_advance;
 
     public final FieldNode ScriptStore_objectRepository;
     public final FieldNode ScriptStore_javaSourceClassLoader;
@@ -227,6 +229,7 @@ public class Symbols {
         ShipHullSpec = methodList(Ship).byName("getHullSpec").byDesc("()Lcom/fs/starfarer/loading/specs").getReturnTypeClass();
         ShutdownException = ownerClass(methodInstructionsBy(methodList(BaseGameState).byName("traverse").get(), "com/fs/starfarer", "<init>").get(0));
         StarfarerSettings$SettingsAPIImpl = readClassNode(StarfarerSettings.innerClasses.stream().filter((innerClassNode) -> innerClassNode.access == 0).findFirst().get().name);
+        InputList = argumentTypeClass(methodList(CombatEngine).byName("advance").get(), 1);
 
         // Methods
         TextureRepository_addTexture = methodList(TextureRepository).byDesc("(Ljava/lang/String;L" + TextureHandler.name + ";)V").get();
@@ -309,6 +312,7 @@ public class Symbols {
         Glyph_getTexY = methodList(Glyph).byDesc("()F").byIsCalled(FontRenderer_renderGlyphWithOutline).byIndex(3, 4).get();
         Glyph_getTexHeight = methodList(Glyph).byDesc("()F").byIsCalled(FontRenderer_renderGlyphWithOutline).byIndex(0, 4).get();
         Glyph_getTexWidth = methodList(Glyph).byDesc("()F").byIsCalled(FontRenderer_renderGlyphWithOutline).byIndex(1, 4).get();
+        CombatEngine_advance = methodList(CombatEngine).byName("advance").get();
 
         // Fields
         ScriptStore_objectRepository = fieldList(ScriptStore).byDesc("Lcom/fs/util/container/repo/ObjectRepository;").get();

@@ -107,6 +107,7 @@ public class BytecodeClassTransformer implements ClassFileTransformer {
             transformer.mergeClass("com/genir/renderer/overrides/loading/ScriptStore");
 
         } else if (className.equals("com/fs/starfarer/combat/CombatEngine")) {
+            transformer.renameMethod(symbols.CombatEngine_advance, "advance_vanilla");
             transformer.removeMethod("render", "(Z)V");
             transformer.mergeClass("com/genir/renderer/overrides/CombatEngine");
 

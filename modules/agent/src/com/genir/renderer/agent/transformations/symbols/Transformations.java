@@ -83,6 +83,7 @@ public class Transformations {
                 entry("com/fs/starfarer/loading/specs/ShipHullSpec", symbols.ShipHullSpec.name),
                 entry("com/fs/starfarer/combat/entities/ship/damage/ImpactSound", symbols.ImpactSound.name),
                 entry("com/fs/starfarer/ShutdownException", symbols.ShutdownException.name),
+                entry("com/fs/starfarer/util/input/InputList", symbols.InputList.name),
 
                 // Methods
                 entry("TextureRepository_addTexture", symbols.TextureRepository_addTexture.name),

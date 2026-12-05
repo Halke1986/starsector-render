@@ -142,6 +142,7 @@ public class Profiler {
         private long stallSum = 0;
         private long nSwapSum = 0;
         private long lazySum = 0;
+        private long dtSum = 0;
 
         public Frame(int id) {
             this.id = id;
@@ -175,6 +176,10 @@ public class Profiler {
             lazySum += duration;
         }
 
+        public void addDtTime(long duration) {
+            dtSum += duration;
+        }
+
         public void commit() {
             if (!profiler.isProfiling()) {
                 return;
@@ -189,6 +194,7 @@ public class Profiler {
             e.sync_ = System.nanoTime() - syncStart;
             e.frame = e.sim__ + e.swap_ + e.sync_;
             e.stall = stallSum;
+            e.dt___ = dtSum;
 
             // Rendering thread.
             e.rendr = renderSum;
@@ -210,5 +216,6 @@ public class Profiler {
         public long rendr; // Rendering thread work time.
         public long nswap; // OpenGL buffer swap.
         public long lazy_; // Lazy texture loading.
+        public long dt___; // Game simulation advance.
     }
 }
