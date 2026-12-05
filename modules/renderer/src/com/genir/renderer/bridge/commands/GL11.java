@@ -1284,18 +1284,6 @@ public class GL11 {
         context.exec.execute(new glTexEnvf(target, pname, param));
     }
 
-    public static void glTexEnvi(int target, int pname, int param) {
-        record glTexEnvi(int target, int pname, int param) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                org.lwjgl.opengl.GL11.glTexEnvi(target, pname, param);
-            }
-        }
-
-        final Context context = ContextManager.getThreadContext();
-        context.exec.execute(new glTexEnvi(target, pname, param));
-    }
-
     public static void glClearDepth(double depth) {
         record glClearDepth(double depth) implements GLCommand {
             @Override
