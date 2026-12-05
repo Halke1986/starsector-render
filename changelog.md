@@ -1,5 +1,6 @@
 - Fixed an issue that could lead to game slowdown without FPS drop when using Vsync. Reported by Singpizza.
 - Added support for glTexEnvf and glGetTexEnvf, required by Catch.Release. Reported by Histidine.
+- Builtin profiler now gathers simulation update duration.
 
 v1.0.7
 
