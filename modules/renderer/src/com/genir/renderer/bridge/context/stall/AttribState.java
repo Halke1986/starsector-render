@@ -36,6 +36,13 @@ public class AttribState {
 
     // GL_STENCIL_BUFFER_BIT
     public boolean enableStencilTest = false; // GL11.GL_STENCIL_TEST, also GL_ENABLE_BIT
+    public int stencilFunc = GL11.GL_ALWAYS;
+    public int stencilRef = 0;
+    public int stencilValueMask = -1;
+    public int stencilWriteMask = -1;
+    public int stencilFail = GL11.GL_KEEP;
+    public int stencilZfail = GL11.GL_KEEP;
+    public int stencilZpass = GL11.GL_KEEP;
 
     // GL_TEXTURE_BIT
     public int activeTexture = GL13.GL_TEXTURE0;
@@ -184,6 +191,26 @@ public class AttribState {
         }
     }
 
+    public void glStencilFunc(int func, int ref, int mask) {
+        stencilFunc = func;
+        stencilRef = ref;
+        stencilValueMask = mask;
+    }
+
+    public void glStencilMask(int mask) {
+        stencilWriteMask = mask;
+    }
+
+    public void glStencilOp(int fail, int zfail, int zpass) {
+        stencilFail = fail;
+        stencilZfail = zfail;
+        stencilZpass = zpass;
+    }
+
+    //
+    // Setters
+    //
+
     private void setEnable(int cap, boolean value) {
         switch (cap) {
             case GL11.GL_STENCIL_TEST:
@@ -279,7 +306,7 @@ public class AttribState {
         }
 
         if ((attribMask & GL11.GL_STENCIL_BUFFER_BIT) != 0) {
-            enableStencilTest = source.enableStencilTest;
+            overwriteStencilBit(source);
         }
 
         if ((attribMask & GL11.GL_TEXTURE_BIT) != 0) {
@@ -328,6 +355,18 @@ public class AttribState {
         }
 
         overwriteTextureUnits(source, GL11.GL_ENABLE_BIT);
+    }
+
+    private void overwriteStencilBit(AttribState source) {
+        enableStencilTest = source.enableStencilTest;
+
+        stencilFunc = source.stencilFunc;
+        stencilRef = source.stencilRef;
+        stencilValueMask = source.stencilValueMask;
+        stencilWriteMask = source.stencilWriteMask;
+        stencilFail = source.stencilFail;
+        stencilZfail = source.stencilZfail;
+        stencilZpass = source.stencilZpass;
     }
 
     private void overwriteTextureBit(AttribState source) {

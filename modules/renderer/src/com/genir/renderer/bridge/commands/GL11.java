@@ -930,6 +930,7 @@ public class GL11 {
 
     public static void glStencilFunc(int func, int ref, int mask) {
         final Context context = ContextManager.getThreadContext();
+        context.attribTracker.glStencilFunc(func, ref, mask);
         context.exec.execute(glStencilFuncCommand, Float.intBitsToFloat(func), Float.intBitsToFloat(ref), Float.intBitsToFloat(mask), 0);
     }
 
@@ -942,6 +943,7 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
+        context.attribTracker.glStencilMask(mask);
         context.exec.execute(new glStencilMask(mask));
     }
 
@@ -954,6 +956,7 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
+        context.attribTracker.glStencilOp(fail, zfail, zpass);
         context.exec.execute(new glStencilOp(fail, zfail, zpass));
     }
 
@@ -1317,6 +1320,13 @@ public class GL11 {
         switch (pname) {
             case org.lwjgl.opengl.GL11.GL_TEXTURE_BINDING_2D:
             case org.lwjgl.opengl.GL11.GL_MATRIX_MODE:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_FUNC:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_REF:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_VALUE_MASK:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_WRITEMASK:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_FAIL:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_PASS_DEPTH_FAIL:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_PASS_DEPTH_PASS:
             case org.lwjgl.opengl.GL13.GL_ACTIVE_TEXTURE:
             case org.lwjgl.opengl.GL14.GL_BLEND_SRC_RGB:
             case org.lwjgl.opengl.GL14.GL_BLEND_DST_RGB:

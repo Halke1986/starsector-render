@@ -32,12 +32,19 @@ public class AttribTracker {
     //
     // Getters.
     //
-    // For parameters overriden by AttribManager no assertion is possible
-    // because client and server states are allowed to diverge.
-    //
 
     public int glGetInteger(int pname) {
-        return switch (pname) {
+        record AttribTracker$glGetInteger(int pname, int expected) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                int actual = org.lwjgl.opengl.GL11.glGetInteger(pname);
+                Assert.glValue(expected, actual, this);
+            }
+        }
+
+        // For parameters overriden by AttribManager no assertion is possible
+        // because client and server states are allowed to diverge.
+        Integer resultNoAssert = switch (pname) {
             case GL11.GL_TEXTURE_BINDING_2D -> getBoundTexture(GL11.GL_TEXTURE_2D);
             case GL11.GL_MATRIX_MODE -> state.matrixMode;
             case GL13.GL_ACTIVE_TEXTURE -> getActiveTexture();
@@ -50,11 +57,32 @@ public class AttribTracker {
             case GL20.GL_BLEND_EQUATION_RGB -> state.blendEquationi.getOrDefault(0, state.blendEquation).modeRGB;
             case GL20.GL_BLEND_EQUATION_ALPHA -> state.blendEquationi.getOrDefault(0, state.blendEquation).modeAlpha;
 
+            default -> null;
+        };
+
+        if (resultNoAssert != null) {
+            return resultNoAssert;
+        }
+
+        int result = switch (pname) {
+            case GL11.GL_STENCIL_FUNC -> state.stencilFunc;
+            case GL11.GL_STENCIL_REF -> state.stencilRef;
+            case GL11.GL_STENCIL_VALUE_MASK -> state.stencilValueMask;
+            case GL11.GL_STENCIL_WRITEMASK -> state.stencilWriteMask;
+            case GL11.GL_STENCIL_FAIL -> state.stencilFail;
+            case GL11.GL_STENCIL_PASS_DEPTH_FAIL -> state.stencilZfail;
+            case GL11.GL_STENCIL_PASS_DEPTH_PASS -> state.stencilZpass;
+
             default -> throw new UnsupportedOperationException("unsupported pname: " + pname);
         };
+
+        exec.execute(new AttribTracker$glGetInteger(pname, result));
+        return result;
     }
 
     public int glGetInteger(int value, int index) {
+        // For parameters overriden by AttribManager no assertion is possible
+        // because client and server states are allowed to diverge.
         return switch (value) {
             case GL14.GL_BLEND_SRC_RGB -> state.blendFunctioni.getOrDefault(index, state.blendFunction).srcRGB;
             case GL14.GL_BLEND_DST_RGB -> state.blendFunctioni.getOrDefault(index, state.blendFunction).dstRGB;
@@ -62,6 +90,7 @@ public class AttribTracker {
             case GL14.GL_BLEND_DST_ALPHA -> state.blendFunctioni.getOrDefault(index, state.blendFunction).dstAlpha;
             case GL20.GL_BLEND_EQUATION_RGB -> state.blendEquationi.getOrDefault(index, state.blendEquation).modeRGB;
             case GL20.GL_BLEND_EQUATION_ALPHA -> state.blendEquationi.getOrDefault(index, state.blendEquation).modeAlpha;
+
             default -> throw new UnsupportedOperationException("unsupported value: " + value);
         };
     }
@@ -290,5 +319,17 @@ public class AttribTracker {
 
     public void glTexEnvf(int target, int pname, float param) {
         state.glTexEnvf(target, pname, param);
+    }
+
+    public void glStencilFunc(int func, int ref, int mask) {
+        state.glStencilFunc(func, ref, mask);
+    }
+
+    public void glStencilMask(int mask) {
+        state.glStencilMask(mask);
+    }
+
+    public void glStencilOp(int fail, int zfail, int zpass) {
+        state.glStencilOp(fail, zfail, zpass);
     }
 }
