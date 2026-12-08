@@ -1468,6 +1468,31 @@ public class GL11 {
         }
     }
 
+    public static void glGetBoolean(int pname, ByteBuffer params) {
+        final Context context = ContextManager.getThreadContext();
+
+        record glGetBoolean(int pname, ByteBuffer params) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                org.lwjgl.opengl.GL11.glGetBoolean(pname, params);
+            }
+        }
+
+        // Values simulated on the client thread.
+        switch (pname) {
+        }
+
+        // Values returned directly, verified.
+        switch (pname) {
+            case org.lwjgl.opengl.GL11.GL_COLOR_WRITEMASK:
+                context.exec.wait(new glGetBoolean(pname, params));
+                return;
+
+            default:
+                throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glGetBoolean(" + pname + ", params)");
+        }
+    }
+
     public static void glGenTextures(IntBuffer textures) {
         final Context context = ContextManager.getThreadContext();
         context.texGenerator.get(textures);

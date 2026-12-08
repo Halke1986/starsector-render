@@ -332,7 +332,7 @@ public final class GL20 {
     }
 
     public static void glGetVertexAttrib(int index, int pname, IntBuffer params) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL20.glGetVertexAttrib(int, int, IntBuffer)");
+        com.genir.renderer.bridge.commands.GL20.glGetVertexAttrib(index, pname, params);
     }
 
     public static ByteBuffer glGetVertexAttribPointer(int index, int pname, long result_size) {
@@ -340,7 +340,7 @@ public final class GL20 {
     }
 
     public static void glGetVertexAttribPointer(int index, int pname, ByteBuffer pointer) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL20.glGetVertexAttribPointer(int, int, ByteBuffer)");
+        com.genir.renderer.bridge.commands.GL20.glGetVertexAttribPointer(index, pname, pointer);
     }
 
     public static void glBindAttribLocation(int program, int index, ByteBuffer name) {
