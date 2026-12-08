@@ -1,3 +1,7 @@
+v1.0.9
+
+- Temporarily removed the fr.exe file. The file will be restored once antivirus warning issue is resolved. 
+
 v1.0.8
 
 - Fixed an issue that could lead to game slowdown without FPS drop when using Vsync. Reported by Singpizza.
