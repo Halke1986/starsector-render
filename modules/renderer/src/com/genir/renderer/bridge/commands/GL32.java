@@ -38,7 +38,7 @@ public class GL32 {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
                 future.complete(org.lwjgl.opengl.GL32.glFenceSync(condition, flags));
-                context.update();
+                context.updateAuxOnly();
             }
         }
 
@@ -48,7 +48,7 @@ public class GL32 {
 
         // Execute commands, so other rendering threads waiting for this
         // glSync can proceed and do not deadlock on a get or wait call.
-        context.updateClient();
+        context.updateClientAuxOnly();
         context.exec.swapFrames();
 
         return new GLSync(future, context);

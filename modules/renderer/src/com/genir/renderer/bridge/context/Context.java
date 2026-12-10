@@ -78,10 +78,22 @@ public class Context {
     public final TextureTracker textureTracker;
     public final TextureManager textureManager;
 
+    public void updateClientAuxOnly() {
+         if (!isMain) {
+             updateClient();
+         }
+     }
+
     public void updateClient() {
         // Runs on client thread.
 
         renderers.update();
+    }
+
+    public void updateAuxOnly() {
+        if (!isMain) {
+            update();
+        }
     }
 
     public void update() {
@@ -97,7 +109,7 @@ public class Context {
             arrayGenerator.update();
             bufferGenerator.update();
 
-
+            // Update shared state only on main context.
             if (isMain) {
                 textureManager.update();
             }

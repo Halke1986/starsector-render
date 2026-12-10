@@ -1,6 +1,8 @@
+- Temporarily removed the fr.exe file. The file will be restored once antivirus warning issue is resolved. 
+
 v1.0.9
 
-- Temporarily removed the fr.exe file. The file will be restored once antivirus warning issue is resolved. 
+- Fixed visual artifacts in rendered text that could occur when using BoxUtil 1.5.x. Reported by kadra,  I AIN'T SHIT. and Oddish.
 
 v1.0.8
 

@@ -32,7 +32,7 @@ public class SamplerRunner {
                 //profiler.startProfiler(profileDir + "/");
 
                 try {
-                    //takeHistogram(histogramDir + "/");
+                    ClassHistogramSampler.takeHistogram(histogramDir + "/");
                     MemoryLeakSampler.startSampler(leakDir + "/");
 
                     Thread.sleep(60 * 1000);
