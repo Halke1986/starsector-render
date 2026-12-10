@@ -1,3 +1,5 @@
+- Fixed visual artifacts in rendered text that could occur when using BoxUtil 1.5.x. Reported by kadra,  I AIN'T SHIT. and Oddish.
+
 v1.0.8
 
 - Fixed an issue that could lead to game slowdown without FPS drop when using Vsync. Reported by Singpizza.
