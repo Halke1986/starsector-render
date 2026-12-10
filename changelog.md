@@ -1,10 +1,11 @@
-- Replaced fr.exe with a different implementation. Perhaps the new version will not trigger false positive antivirus warnings.  
+v1.0.10
 
-- Temporarily removed the fr.exe file. The file will be restored once antivirus warning issue is resolved.
+- Replaced fr.exe with a different implementation. Perhaps the new version will not trigger false positive antivirus warnings.  
+- Fixed visual artifacts in rendered text that could occur when using BoxUtil 1.5.x. Reported by kadra,  I AIN'T SHIT. and Oddish.
 
 v1.0.9
 
-- Fixed visual artifacts in rendered text that could occur when using BoxUtil 1.5.x. Reported by kadra,  I AIN'T SHIT. and Oddish.
+- Temporarily removed the fr.exe file. The file will be restored once antivirus warning issue is resolved.
 
 v1.0.8
 
