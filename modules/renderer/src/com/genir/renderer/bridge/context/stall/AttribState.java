@@ -192,6 +192,16 @@ public class AttribState {
     }
 
     public void glStencilFunc(int func, int ref, int mask) {
+        switch (func) {
+            case GL11.GL_NEVER, GL11.GL_LESS, GL11.GL_LEQUAL, GL11.GL_GREATER,
+                    GL11.GL_GEQUAL, GL11.GL_EQUAL, GL11.GL_NOTEQUAL, GL11.GL_ALWAYS:
+                break;
+
+            default:
+                // GL_INVALID_ENUM
+                return;
+        }
+
         stencilFunc = func;
         stencilRef = ref;
         stencilValueMask = mask;
@@ -202,9 +212,25 @@ public class AttribState {
     }
 
     public void glStencilOp(int fail, int zfail, int zpass) {
+        if (!validStencilOpValue(fail) || !validStencilOpValue(zfail) || !validStencilOpValue(zpass)) {
+            // GL_INVALID_ENUM
+            return;
+        }
+
         stencilFail = fail;
         stencilZfail = zfail;
         stencilZpass = zpass;
+    }
+
+    private boolean validStencilOpValue(int value) {
+        switch (value) {
+            case GL11.GL_KEEP, GL11.GL_ZERO, GL11.GL_REPLACE, GL11.GL_INCR,
+                    GL14.GL_INCR_WRAP, GL11.GL_DECR, GL14.GL_DECR_WRAP, GL11.GL_INVERT:
+                return true;
+
+            default:
+                return false;
+        }
     }
 
     //

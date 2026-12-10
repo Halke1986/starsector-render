@@ -49,6 +49,13 @@ public class AttribTracker {
             case GL11.GL_MATRIX_MODE -> state.matrixMode;
             case GL13.GL_ACTIVE_TEXTURE -> getActiveTexture();
 
+            // Following stencil values are not overriden by AttribManager.
+            // They are not asserted because OpenGL does not store them verbatim,
+            // and the actual value is system-dependant.
+            case GL11.GL_STENCIL_REF -> state.stencilRef;
+            case GL11.GL_STENCIL_VALUE_MASK -> state.stencilValueMask;
+            case GL11.GL_STENCIL_WRITEMASK -> state.stencilWriteMask;
+
             // non-indexed blend queries return the state for draw buffer 0.
             case GL14.GL_BLEND_SRC_RGB -> state.blendFunctioni.getOrDefault(0, state.blendFunction).srcRGB;
             case GL14.GL_BLEND_DST_RGB -> state.blendFunctioni.getOrDefault(0, state.blendFunction).dstRGB;
@@ -66,9 +73,6 @@ public class AttribTracker {
 
         int result = switch (pname) {
             case GL11.GL_STENCIL_FUNC -> state.stencilFunc;
-            case GL11.GL_STENCIL_REF -> state.stencilRef;
-            case GL11.GL_STENCIL_VALUE_MASK -> state.stencilValueMask;
-            case GL11.GL_STENCIL_WRITEMASK -> state.stencilWriteMask;
             case GL11.GL_STENCIL_FAIL -> state.stencilFail;
             case GL11.GL_STENCIL_PASS_DEPTH_FAIL -> state.stencilZfail;
             case GL11.GL_STENCIL_PASS_DEPTH_PASS -> state.stencilZpass;
