@@ -541,4 +541,30 @@ public class GL20 {
         final Context context = ContextManager.getThreadContext();
         context.exec.execute(new glBindAttribLocation(program, index, name.toString()));
     }
+
+    public static void glGetVertexAttribPointer(int index, int pname, ByteBuffer pointer) {
+        record glGetVertexAttribPointer(int index, int pname, ByteBuffer pointer) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                context.vertexInterceptor.yieldClientState();
+                org.lwjgl.opengl.GL20.glGetVertexAttribPointer(index, pname, pointer);
+            }
+        }
+
+        final Context context = ContextManager.getThreadContext();
+        context.exec.wait(new glGetVertexAttribPointer(index, pname, pointer));
+    }
+
+    public static void glGetVertexAttrib(int index, int pname, IntBuffer params) {
+        record glGetVertexAttrib(int index, int pname, IntBuffer params) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                context.vertexInterceptor.yieldClientState();
+                org.lwjgl.opengl.GL20.glGetVertexAttrib(index, pname, params);
+            }
+        }
+
+        final Context context = ContextManager.getThreadContext();
+        context.exec.wait(new glGetVertexAttrib(index, pname, params));
+    }
 }

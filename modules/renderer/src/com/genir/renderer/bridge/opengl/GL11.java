@@ -365,7 +365,7 @@ public final class GL11 {
     }
 
     public static void glGetBoolean(int pname, ByteBuffer params) {
-        throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glGetBoolean(int, ByteBuffer)");
+        com.genir.renderer.bridge.commands.GL11.glGetBoolean(pname, params);
     }
 
     public static boolean glGetBoolean(int pname) {

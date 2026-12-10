@@ -4,9 +4,12 @@ import com.genir.renderer.BufferUtil;
 import com.genir.renderer.bridge.context.Context;
 import com.genir.renderer.bridge.context.Executor;
 import com.genir.renderer.bridge.interfaces.GLCommand;
+import com.genir.renderer.bridge.pool.BufferPool;
+import com.genir.renderer.bridge.pool.BufferSnapshot;
 import com.genir.renderer.debug.Assert;
 import org.lwjgl.opengl.*;
 
+import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.Stack;
 
@@ -32,15 +35,29 @@ public class AttribTracker {
     //
     // Getters.
     //
-    // For parameters overriden by AttribManager no assertion is possible
-    // because client and server states are allowed to diverge.
-    //
 
     public int glGetInteger(int pname) {
-        return switch (pname) {
+        record AttribTracker$glGetInteger(int pname, int expected) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                int actual = org.lwjgl.opengl.GL11.glGetInteger(pname);
+                Assert.glValue(expected, actual, this);
+            }
+        }
+
+        // For parameters overriden by AttribManager no assertion is possible
+        // because client and server states are allowed to diverge.
+        Integer resultNoAssert = switch (pname) {
             case GL11.GL_TEXTURE_BINDING_2D -> getBoundTexture(GL11.GL_TEXTURE_2D);
             case GL11.GL_MATRIX_MODE -> state.matrixMode;
             case GL13.GL_ACTIVE_TEXTURE -> getActiveTexture();
+
+            // Following stencil values are not overriden by AttribManager.
+            // They are not asserted because OpenGL does not store them verbatim,
+            // and the actual value is system-dependant.
+            case GL11.GL_STENCIL_REF -> state.stencilRef;
+            case GL11.GL_STENCIL_VALUE_MASK -> state.stencilValueMask;
+            case GL11.GL_STENCIL_WRITEMASK -> state.stencilWriteMask;
 
             // non-indexed blend queries return the state for draw buffer 0.
             case GL14.GL_BLEND_SRC_RGB -> state.blendFunctioni.getOrDefault(0, state.blendFunction).srcRGB;
@@ -50,11 +67,70 @@ public class AttribTracker {
             case GL20.GL_BLEND_EQUATION_RGB -> state.blendEquationi.getOrDefault(0, state.blendEquation).modeRGB;
             case GL20.GL_BLEND_EQUATION_ALPHA -> state.blendEquationi.getOrDefault(0, state.blendEquation).modeAlpha;
 
+            default -> null;
+        };
+
+        if (resultNoAssert != null) {
+            return resultNoAssert;
+        }
+
+        int result = switch (pname) {
+            case GL11.GL_STENCIL_FUNC -> state.stencilFunc;
+            case GL11.GL_STENCIL_FAIL -> state.stencilFail;
+            case GL11.GL_STENCIL_PASS_DEPTH_FAIL -> state.stencilZfail;
+            case GL11.GL_STENCIL_PASS_DEPTH_PASS -> state.stencilZpass;
+
             default -> throw new UnsupportedOperationException("unsupported pname: " + pname);
         };
+
+        exec.execute(new AttribTracker$glGetInteger(pname, result));
+        return result;
+    }
+
+    public void glGetInteger(int pname, IntBuffer params) {
+        record AttribTracker$glGetInteger(int pname, BufferSnapshot expectedSnapshot, int length) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                IntBuffer actual = BufferUtil.createIntBuffer(16);
+                org.lwjgl.opengl.GL11.glGetInteger(pname, actual);
+
+                IntBuffer expected = expectedSnapshot.asIntBuffer();
+
+                int idxActual = actual.position();
+                int idxExpected = expected.position();
+                for (int i = 0; i < length; i++) {
+                    Assert.glValue(expected.get(idxExpected + i), actual.get(idxActual + i), this);
+                }
+
+                expectedSnapshot.release();
+            }
+        }
+
+        IntBuffer writer = params.duplicate();
+        switch (pname) {
+            case org.lwjgl.opengl.GL11.GL_VIEWPORT:
+                AttribState.Box viewport = state.viewport;
+                BufferUtil.putElements(writer, viewport.x(), viewport.y(), viewport.width(), viewport.height());
+                break;
+
+            case org.lwjgl.opengl.GL11.GL_SCISSOR_BOX:
+                AttribState.Box box = state.scissorBox;
+                BufferUtil.putElements(writer, box.x(), box.y(), box.width(), box.height());
+                break;
+
+            default:
+                throw new UnsupportedOperationException("unsupported pname: " + pname);
+
+        }
+
+        final int length = writer.position() - params.position();
+        final BufferSnapshot paramsSnapshot = BufferPool.bufferPool.snapshot(params);
+        exec.execute(new AttribTracker$glGetInteger(pname, paramsSnapshot, length));
     }
 
     public int glGetInteger(int value, int index) {
+        // For parameters overriden by AttribManager no assertion is possible
+        // because client and server states are allowed to diverge.
         return switch (value) {
             case GL14.GL_BLEND_SRC_RGB -> state.blendFunctioni.getOrDefault(index, state.blendFunction).srcRGB;
             case GL14.GL_BLEND_DST_RGB -> state.blendFunctioni.getOrDefault(index, state.blendFunction).dstRGB;
@@ -62,6 +138,7 @@ public class AttribTracker {
             case GL14.GL_BLEND_DST_ALPHA -> state.blendFunctioni.getOrDefault(index, state.blendFunction).dstAlpha;
             case GL20.GL_BLEND_EQUATION_RGB -> state.blendEquationi.getOrDefault(index, state.blendEquation).modeRGB;
             case GL20.GL_BLEND_EQUATION_ALPHA -> state.blendEquationi.getOrDefault(index, state.blendEquation).modeAlpha;
+
             default -> throw new UnsupportedOperationException("unsupported value: " + value);
         };
     }
@@ -151,44 +228,6 @@ public class AttribTracker {
         return result;
     }
 
-    public AttribState.Box getViewport() {
-        record AttribTracker$assertViewport(AttribState.Box expected) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                IntBuffer actual = BufferUtil.createIntBuffer(16);
-                org.lwjgl.opengl.GL11.glGetInteger(GL11.GL_VIEWPORT, actual);
-
-                Assert.glValue(expected.x(), actual.get(), this);
-                Assert.glValue(expected.y(), actual.get(), this);
-                Assert.glValue(expected.width(), actual.get(), this);
-                Assert.glValue(expected.height(), actual.get(), this);
-            }
-        }
-
-        AttribState.Box result = state.viewport;
-        exec.execute(new AttribTracker$assertViewport(result));
-        return result;
-    }
-
-    public AttribState.Box getScissorBox() {
-        record AttribTracker$assertScissorBox(AttribState.Box expected) implements GLCommand {
-            @Override
-            public void run(Context context, float[] args, int argsOffset) {
-                IntBuffer actual = BufferUtil.createIntBuffer(16);
-                org.lwjgl.opengl.GL11.glGetInteger(GL11.GL_SCISSOR_BOX, actual);
-
-                Assert.glValue(expected.x(), actual.get(), this);
-                Assert.glValue(expected.y(), actual.get(), this);
-                Assert.glValue(expected.width(), actual.get(), this);
-                Assert.glValue(expected.height(), actual.get(), this);
-            }
-        }
-
-        AttribState.Box result = state.scissorBox;
-        exec.execute(new AttribTracker$assertScissorBox(result));
-        return result;
-    }
-
     public Float glGetTexEnvf(int coord, int pname) {
         record AttribTracker$glGetTexEnvf(int coord, int pname, float expected) implements GLCommand {
             @Override
@@ -205,6 +244,46 @@ public class AttribTracker {
 
         exec.execute(new AttribTracker$glGetTexEnvf(coord, pname, result));
         return result;
+    }
+
+    public void glGetBoolean(int pname, ByteBuffer params) {
+        record AttribTracker$glGetBoolean(int pname, BufferSnapshot expectedSnapshot, int length) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                ByteBuffer actual = BufferUtil.createByteBuffer(16);
+                org.lwjgl.opengl.GL11.glGetBoolean(pname, actual);
+
+                ByteBuffer expected = expectedSnapshot.buffer();
+
+                int idxActual = actual.position();
+                int idxExpected = expected.position();
+                for (int i = 0; i < length; i++) {
+                    Assert.glValue(expected.get(idxExpected + i), actual.get(idxActual + i), this);
+                }
+
+                expectedSnapshot.release();
+            }
+        }
+
+        ByteBuffer writer = params.duplicate();
+        switch (pname) {
+            case org.lwjgl.opengl.GL11.GL_COLOR_WRITEMASK:
+                BufferUtil.putElements(writer,
+                        state.colorMaskR,
+                        state.colorMaskG,
+                        state.colorMaskB,
+                        state.colorMaskA
+                );
+                break;
+
+            default:
+                throw new UnsupportedOperationException("unsupported pname: " + pname);
+
+        }
+
+        final int length = writer.position() - params.position();
+        final BufferSnapshot paramsSnapshot = BufferPool.bufferPool.snapshot(params);
+        exec.execute(new AttribTracker$glGetBoolean(pname, paramsSnapshot, length));
     }
 
     //
@@ -290,5 +369,21 @@ public class AttribTracker {
 
     public void glTexEnvf(int target, int pname, float param) {
         state.glTexEnvf(target, pname, param);
+    }
+
+    public void glStencilFunc(int func, int ref, int mask) {
+        state.glStencilFunc(func, ref, mask);
+    }
+
+    public void glStencilMask(int mask) {
+        state.glStencilMask(mask);
+    }
+
+    public void glStencilOp(int fail, int zfail, int zpass) {
+        state.glStencilOp(fail, zfail, zpass);
+    }
+
+    public void glColorMask(boolean red, boolean green, boolean blue, boolean alpha) {
+        state.glColorMask(red, green, blue, alpha);
     }
 }

@@ -4,7 +4,6 @@ import com.genir.renderer.bridge.context.Context;
 import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.context.Matrix;
 import com.genir.renderer.bridge.context.array.ArraysSnapshot;
-import com.genir.renderer.bridge.context.stall.AttribState;
 import com.genir.renderer.bridge.context.stall.ExcessiveSynchronizationException;
 import com.genir.renderer.bridge.interfaces.DebugString;
 import com.genir.renderer.bridge.interfaces.Draw;
@@ -19,8 +18,6 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-
-import static com.genir.renderer.BufferUtil.putIfPossible;
 
 public class GL11 {
     /**
@@ -814,6 +811,7 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
+        context.attribTracker.glColorMask(red, green, blue, alpha);
         context.exec.execute(new glColorMask(red, green, blue, alpha));
     }
 
@@ -930,6 +928,7 @@ public class GL11 {
 
     public static void glStencilFunc(int func, int ref, int mask) {
         final Context context = ContextManager.getThreadContext();
+        context.attribTracker.glStencilFunc(func, ref, mask);
         context.exec.execute(glStencilFuncCommand, Float.intBitsToFloat(func), Float.intBitsToFloat(ref), Float.intBitsToFloat(mask), 0);
     }
 
@@ -942,6 +941,7 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
+        context.attribTracker.glStencilMask(mask);
         context.exec.execute(new glStencilMask(mask));
     }
 
@@ -954,6 +954,7 @@ public class GL11 {
         }
 
         final Context context = ContextManager.getThreadContext();
+        context.attribTracker.glStencilOp(fail, zfail, zpass);
         context.exec.execute(new glStencilOp(fail, zfail, zpass));
     }
 
@@ -1317,6 +1318,13 @@ public class GL11 {
         switch (pname) {
             case org.lwjgl.opengl.GL11.GL_TEXTURE_BINDING_2D:
             case org.lwjgl.opengl.GL11.GL_MATRIX_MODE:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_FUNC:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_REF:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_VALUE_MASK:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_WRITEMASK:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_FAIL:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_PASS_DEPTH_FAIL:
+            case org.lwjgl.opengl.GL11.GL_STENCIL_PASS_DEPTH_PASS:
             case org.lwjgl.opengl.GL13.GL_ACTIVE_TEXTURE:
             case org.lwjgl.opengl.GL14.GL_BLEND_SRC_RGB:
             case org.lwjgl.opengl.GL14.GL_BLEND_DST_RGB:
@@ -1368,33 +1376,29 @@ public class GL11 {
 
     public static void glGetInteger(int pname, IntBuffer params) {
         final Context context = ContextManager.getThreadContext();
-        IntBuffer outBuffer = params.duplicate();
+
+        record glGetInteger(int pname, IntBuffer params) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                org.lwjgl.opengl.GL11.glGetInteger(pname, params);
+            }
+        }
 
         // Values simulated on the client thread.
         switch (pname) {
             case org.lwjgl.opengl.GL11.GL_VIEWPORT:
-                AttribState.Box viewport = context.attribTracker.getViewport();
-                putIfPossible(outBuffer,
-                        viewport.x(),
-                        viewport.y(),
-                        viewport.width(),
-                        viewport.height()
-                );
-                return;
-
             case org.lwjgl.opengl.GL11.GL_SCISSOR_BOX:
-                AttribState.Box scissorBox = context.attribTracker.getScissorBox();
-                putIfPossible(outBuffer,
-                        scissorBox.x(),
-                        scissorBox.y(),
-                        scissorBox.width(),
-                        scissorBox.height()
-                );
+                context.attribTracker.glGetInteger(pname, params);
                 return;
+        }
 
+        // Values returned directly, verified.
+        switch (pname) {
             default:
                 throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glGetInteger(" + pname + ", params)");
         }
+
+        // context.exec.wait(new glGetInteger(pname, params));
     }
 
     public static String glGetString(int name) {
@@ -1466,6 +1470,32 @@ public class GL11 {
             default:
                 throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glGetFloat(" + pname + ", params)");
         }
+    }
+
+    public static void glGetBoolean(int pname, ByteBuffer params) {
+        final Context context = ContextManager.getThreadContext();
+
+        record glGetBoolean(int pname, ByteBuffer params) implements GLCommand {
+            @Override
+            public void run(Context context, float[] args, int argsOffset) {
+                org.lwjgl.opengl.GL11.glGetBoolean(pname, params);
+            }
+        }
+
+        // Values simulated on the client thread.
+        switch (pname) {
+            case org.lwjgl.opengl.GL11.GL_COLOR_WRITEMASK:
+                context.attribTracker.glGetBoolean(pname, params);
+                return;
+        }
+
+        // Values returned directly, verified.
+        switch (pname) {
+            default:
+                throw new UnsupportedOperationException("UnsupportedOperationException: GL11.glGetBoolean(" + pname + ", params)");
+        }
+
+        // context.exec.wait(new glGetBoolean(pname, params));
     }
 
     public static void glGenTextures(IntBuffer textures) {

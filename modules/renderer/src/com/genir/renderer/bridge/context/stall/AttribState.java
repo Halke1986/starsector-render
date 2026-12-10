@@ -15,6 +15,10 @@ public class AttribState {
 
     // GL_COLOR_BUFFER_BIT
     public boolean enableAlphaTest = false;   // GL11.GL_ALPHA_TEST, also GL_ENABLE_BIT
+    public boolean colorMaskR = true;
+    public boolean colorMaskG = true;
+    public boolean colorMaskB = true;
+    public boolean colorMaskA = true;
     // Non-indexed settings.
     public boolean enableBlend = false;
     public final BlendEquation blendEquation = new BlendEquation();
@@ -36,6 +40,13 @@ public class AttribState {
 
     // GL_STENCIL_BUFFER_BIT
     public boolean enableStencilTest = false; // GL11.GL_STENCIL_TEST, also GL_ENABLE_BIT
+    public int stencilFunc = GL11.GL_ALWAYS;
+    public int stencilRef = 0;
+    public int stencilValueMask = -1;
+    public int stencilWriteMask = -1;
+    public int stencilFail = GL11.GL_KEEP;
+    public int stencilZfail = GL11.GL_KEEP;
+    public int stencilZpass = GL11.GL_KEEP;
 
     // GL_TEXTURE_BIT
     public int activeTexture = GL13.GL_TEXTURE0;
@@ -184,6 +195,59 @@ public class AttribState {
         }
     }
 
+    public void glStencilFunc(int func, int ref, int mask) {
+        switch (func) {
+            case GL11.GL_NEVER, GL11.GL_LESS, GL11.GL_LEQUAL, GL11.GL_GREATER,
+                    GL11.GL_GEQUAL, GL11.GL_EQUAL, GL11.GL_NOTEQUAL, GL11.GL_ALWAYS:
+                break;
+
+            default:
+                // GL_INVALID_ENUM
+                return;
+        }
+
+        stencilFunc = func;
+        stencilRef = ref;
+        stencilValueMask = mask;
+    }
+
+    public void glStencilMask(int mask) {
+        stencilWriteMask = mask;
+    }
+
+    public void glStencilOp(int fail, int zfail, int zpass) {
+        if (!validStencilOpValue(fail) || !validStencilOpValue(zfail) || !validStencilOpValue(zpass)) {
+            // GL_INVALID_ENUM
+            return;
+        }
+
+        stencilFail = fail;
+        stencilZfail = zfail;
+        stencilZpass = zpass;
+    }
+
+    public void glColorMask(boolean red, boolean green, boolean blue, boolean alpha) {
+        colorMaskR = red;
+        colorMaskG = green;
+        colorMaskB = blue;
+        colorMaskA = alpha;
+    }
+
+    private boolean validStencilOpValue(int value) {
+        switch (value) {
+            case GL11.GL_KEEP, GL11.GL_ZERO, GL11.GL_REPLACE, GL11.GL_INCR,
+                    GL14.GL_INCR_WRAP, GL11.GL_DECR, GL14.GL_DECR_WRAP, GL11.GL_INVERT:
+                return true;
+
+            default:
+                return false;
+        }
+    }
+
+    //
+    // Setters
+    //
+
     private void setEnable(int cap, boolean value) {
         switch (cap) {
             case GL11.GL_STENCIL_TEST:
@@ -279,7 +343,7 @@ public class AttribState {
         }
 
         if ((attribMask & GL11.GL_STENCIL_BUFFER_BIT) != 0) {
-            enableStencilTest = source.enableStencilTest;
+            overwriteStencilBit(source);
         }
 
         if ((attribMask & GL11.GL_TEXTURE_BIT) != 0) {
@@ -330,6 +394,18 @@ public class AttribState {
         overwriteTextureUnits(source, GL11.GL_ENABLE_BIT);
     }
 
+    private void overwriteStencilBit(AttribState source) {
+        enableStencilTest = source.enableStencilTest;
+
+        stencilFunc = source.stencilFunc;
+        stencilRef = source.stencilRef;
+        stencilValueMask = source.stencilValueMask;
+        stencilWriteMask = source.stencilWriteMask;
+        stencilFail = source.stencilFail;
+        stencilZfail = source.stencilZfail;
+        stencilZpass = source.stencilZpass;
+    }
+
     private void overwriteTextureBit(AttribState source) {
         activeTexture = source.activeTexture;
 
@@ -338,6 +414,11 @@ public class AttribState {
 
     private void overwriteColorBufferBit(AttribState source) {
         enableAlphaTest = source.enableAlphaTest;
+
+        colorMaskR = source.colorMaskR;
+        colorMaskG = source.colorMaskG;
+        colorMaskB = source.colorMaskB;
+        colorMaskA = source.colorMaskA;
 
         // Blend enable.
         enableBlend = source.enableBlend;
