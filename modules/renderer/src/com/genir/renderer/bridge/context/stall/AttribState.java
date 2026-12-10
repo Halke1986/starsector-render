@@ -15,6 +15,10 @@ public class AttribState {
 
     // GL_COLOR_BUFFER_BIT
     public boolean enableAlphaTest = false;   // GL11.GL_ALPHA_TEST, also GL_ENABLE_BIT
+    public boolean colorMaskR = true;
+    public boolean colorMaskG = true;
+    public boolean colorMaskB = true;
+    public boolean colorMaskA = true;
     // Non-indexed settings.
     public boolean enableBlend = false;
     public final BlendEquation blendEquation = new BlendEquation();
@@ -222,6 +226,13 @@ public class AttribState {
         stencilZpass = zpass;
     }
 
+    public void glColorMask(boolean red, boolean green, boolean blue, boolean alpha) {
+        colorMaskR = red;
+        colorMaskG = green;
+        colorMaskB = blue;
+        colorMaskA = alpha;
+    }
+
     private boolean validStencilOpValue(int value) {
         switch (value) {
             case GL11.GL_KEEP, GL11.GL_ZERO, GL11.GL_REPLACE, GL11.GL_INCR,
@@ -403,6 +414,11 @@ public class AttribState {
 
     private void overwriteColorBufferBit(AttribState source) {
         enableAlphaTest = source.enableAlphaTest;
+
+        colorMaskR = source.colorMaskR;
+        colorMaskG = source.colorMaskG;
+        colorMaskB = source.colorMaskB;
+        colorMaskA = source.colorMaskA;
 
         // Blend enable.
         enableBlend = source.enableBlend;
