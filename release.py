@@ -3,8 +3,8 @@ import subprocess
 import zipfile
 
 # List of files and directories to be compressed
-files_and_directories = ["jars/compile/fr.jar", "fr.bat", "readme.txt", "fr.version.txt", "fr.vmparams"]
-archive_names = {"jars/compile/fr.jar": "fr.jar", "readme.txt": "fr.readme.txt"}
+files_and_directories = ["jars/compile/fr.jar", "fr.bat", "readme.txt", "fr.version.txt", "fr.vmparams", "executable/fr.exe"]
+archive_names = {"jars/compile/fr.jar": "fr.jar", "readme.txt": "fr.readme.txt", "executable/fr.exe": "fr.exe"}
 
 # Function to get the latest Git tag
 def get_latest_git_tag():

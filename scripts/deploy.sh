@@ -9,7 +9,7 @@ rm -rf                    "$SS_PATH/$SS_VERSION/starsector-core/fr.readme.txt"
 
 cp ./jars/compile/fr.jar  "$SS_PATH/$SS_VERSION/starsector-core/fr.jar"
 cp ./fr.bat               "$SS_PATH/$SS_VERSION/starsector-core/fr.bat"
-cp ./fr.exe               "$SS_PATH/$SS_VERSION/starsector-core/fr.exe"
+cp ./executable/fr.exe    "$SS_PATH/$SS_VERSION/starsector-core/fr.exe"
 cp ./fr.vmparams          "$SS_PATH/$SS_VERSION/starsector-core/fr.vmparams"
 cp ./fr.version.txt       "$SS_PATH/$SS_VERSION/starsector-core/fr.version.txt"
 cp ./readme.txt           "$SS_PATH/$SS_VERSION/starsector-core/fr.readme.txt"
