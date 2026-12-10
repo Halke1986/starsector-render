@@ -84,8 +84,8 @@ public class FontRendererImpl {
     private void renderGlyphs(TextParams params) {
         final Context context = ContextManager.getThreadContext();
         Cache.Entry entry = cache.findEntry(params);
-        if (entry.geometry == null) {
-            entry.geometry = builder.buildText(params);
+        if (entry == null) {
+            entry = cache.addEntry(params, builder.buildText(params));
         }
 
         TextGeometry geometry = entry.geometry;
