@@ -98,24 +98,28 @@ public class FontRendererImpl {
             return;
         }
 
-        context.exec.execute(new FontRendererImpl$render(geometry));
+        entry.lock.incrementAndGet();
+        context.exec.execute(new FontRendererImpl$render(entry));
     }
 
     public void update() {
         cache.update();
     }
 
-    private record FontRendererImpl$render(TextGeometry geometry) implements GLCommand {
+    private record FontRendererImpl$render(Cache.Entry entry) implements GLCommand {
         @Override
         public void run(Context context, float[] args, int argsOffset) {
             boolean prevMatrixCPUMode = context.matrixManager.setCPUMode(false);
 
             context.attribManager.applyDrawAttribs();
 
+            TextGeometry geometry = entry.geometry;
             int flags = VertexInterceptor.VERTEX_FLAG | VertexInterceptor.COLOR_FLAG | VertexInterceptor.TEX0_FLAG;
             context.vertexInterceptor.drawExternalArray(GL11.GL_QUADS, geometry.vertices(), geometry.glyphsNum() * 4, flags);
 
             context.matrixManager.setCPUMode(prevMatrixCPUMode);
+
+            entry.lock.decrementAndGet();
         }
     }
 }

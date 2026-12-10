@@ -5,6 +5,7 @@ import com.genir.renderer.debug.Assert;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Caches text geometry, evicting entries not accessed between update calls.
@@ -36,9 +37,10 @@ public class Cache {
     public void update() {
         var iterator = cache.entrySet().iterator();
         while (iterator.hasNext()) {
-            var entry = iterator.next().getValue();
+            var mapEntry = iterator.next();
+            Entry entry = mapEntry.getValue();
 
-            if (entry.lastUsedFrameID < frameID) {
+            if (entry.lastUsedFrameID < frameID && entry.lock.get() == 0) {
                 entry.release();
                 iterator.remove();
             }
@@ -51,6 +53,7 @@ public class Cache {
         final TextGeometry geometry;
 
         long lastUsedFrameID = 0;
+        final AtomicInteger lock = new AtomicInteger();
 
         Entry(TextGeometry geometry) {
             this.geometry = geometry;
