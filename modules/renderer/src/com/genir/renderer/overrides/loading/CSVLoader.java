@@ -13,9 +13,29 @@ import java.util.List;
 import java.util.Set;
 
 /**
+ * OVERRIDES com.fs.starfarer.loading.CSVLoader
+ * <p>
  * Performance-optimized version of Starsector CSV loading and merging method.
  */
 public class CSVLoader {
+    public static JSONArray CSVLoader_loadCSV(String csvText) throws JSONException {
+        CSVData data = parseCSV(csvText);
+        if (data == null) {
+            return new JSONArray();
+        }
+
+        JSONArray rows = new JSONArray();
+        for (List<String> dataRow : data.rows()) {
+            JSONObject row = new JSONObject();
+            for (int i = 0; i < dataRow.size(); i++) {
+                row.put(data.columnNames().get(i), dataRow.get(i));
+            }
+            rows.put(row);
+        }
+
+        return rows;
+    }
+
     public static JSONArray getMergedSpreadsheetDataForMod(String uniqueColumn, String path, String mod) throws IOException, JSONException {
         List<Pair<FileLoader.ResourceLocation, InputStream>> streamLocations = FileLoader.FileLoader_getInstance().FileLoader_loadInputStreams(path);
 
@@ -67,8 +87,8 @@ public class CSVLoader {
 
             // Find index of unique column.
             int uniqueColumnIdx = -1;
-            for (int j = 0; j < csvData.columnNames.size(); j++) {
-                if (csvData.columnNames.get(j).equals(uniqueColumn)) {
+            for (int j = 0; j < csvData.columnNames().size(); j++) {
+                if (csvData.columnNames().get(j).equals(uniqueColumn)) {
                     uniqueColumnIdx = j;
                     break;
                 }
@@ -76,8 +96,8 @@ public class CSVLoader {
 
             FileLoader.ResourceLocation location = streamLocation.one;
             String rowSource = location.ResourceLocation_path + "/" + path;
-            for (int j = csvData.rows.size() - 1; j >= 0; j--) {
-                List<String> stringRow = csvData.rows.get(j);
+            for (int j = csvData.rows().size() - 1; j >= 0; j--) {
+                List<String> stringRow = csvData.rows().get(j);
 
                 // Skip non-unique rows.
                 if (uniqueColumnIdx != -1) {
@@ -90,7 +110,7 @@ public class CSVLoader {
                 // Build JSONObject from the row data.
                 JSONObject jsonRow = new JSONObject();
                 for (int k = 0; k < stringRow.size(); k++) {
-                    String columnName = csvData.columnNames.get(k);
+                    String columnName = csvData.columnNames().get(k);
                     String columnValue = stringRow.get(k);
                     jsonRow.put(columnName, columnValue);
                 }
@@ -102,7 +122,7 @@ public class CSVLoader {
     }
 
     private static CSVData parseCSV(String csvText) throws JSONException {
-        csvText = csvText.replaceAll("\r\n", "\n");
+        csvText = csvText.replace("\r\n", "\n");
 
         int headerLineEnd = csvText.indexOf("\n");
         if (headerLineEnd == -1 || csvText.length() <= headerLineEnd + 1) {
@@ -201,17 +221,17 @@ public class CSVLoader {
                 columnName = columnName.substring(0, columnName.length() - 1);
             }
 
-            columnName = columnName.replaceAll("\"\"", "\"");
+            columnName = columnName.replace("\"\"", "\"");
             columnNames.add(columnName);
         }
 
         return columnNames;
     }
 
-    private record CSVData(List<String> columnNames, List<List<String>> rows) {
+    public record CSVData(List<String> columnNames, List<List<String>> rows) {
     }
 
-    private enum CSVState {
+    public enum CSVState {
         IN_COLUMN,
         ROW_START,
         COL_START;

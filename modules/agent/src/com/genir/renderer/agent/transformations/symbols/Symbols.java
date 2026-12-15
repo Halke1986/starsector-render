@@ -4,11 +4,16 @@ import com.genir.renderer.agent.ClassName;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
-import org.objectweb.asm.tree.*;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.*;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Supplier;
 
 public class Symbols {
@@ -50,6 +55,7 @@ public class Symbols {
     public final ClassNode BoundsSegment;
     public final ClassNode StarfarerSettings$SettingsAPIImpl;
     public final ClassNode InputList;
+    public final ClassNode CSVLoader;
 
     public final MethodNode TextureRepository_addTexture;
     public final MethodNode TextureRepository_getTextureLoader;
@@ -121,6 +127,7 @@ public class Symbols {
     public final MethodNode Glyph_getTexHeight;
     public final MethodNode Glyph_getTexWidth;
     public final MethodNode CombatEngine_advance;
+    public final MethodNode CSVLoader_loadCSV;
 
     public final FieldNode ScriptStore_objectRepository;
     public final FieldNode ScriptStore_javaSourceClassLoader;
@@ -233,10 +240,12 @@ public class Symbols {
         final MethodNode ScriptStore_setClassLoader = methodList(ScriptStore).byDesc("(Ljava/lang/ClassLoader;)V").get();
         JavaSourceFinder = methodInstList(ScriptStore_setClassLoader).byOwner("com/fs/starfarer/loading").byIndex(0, 4).getOwnerClass();
         ShipHullSpec = methodList(Ship).byName("getHullSpec").byDesc("()Lcom/fs/starfarer/loading/specs").getReturnTypeClass();
-        final MethodNode BaseGameState_traverse =  methodList(BaseGameState).byName("traverse").get();
+        final MethodNode BaseGameState_traverse = methodList(BaseGameState).byName("traverse").get();
         ShutdownException = methodInstList(BaseGameState_traverse).byOwner("com/fs/starfarer").byOpcode(Opcodes.INVOKESPECIAL).getOwnerClass();
         StarfarerSettings$SettingsAPIImpl = readClassNode(StarfarerSettings.innerClasses.stream().filter((innerClassNode) -> innerClassNode.access == 0).findFirst().get().name);
         InputList = argumentTypeClass(methodList(CombatEngine).byName("advance").get(), 1);
+        final MethodNode StarfarerSettings$SettingsAPIImpl_loadCSV = methodList(StarfarerSettings$SettingsAPIImpl).byName("loadCSV").byDesc("(Ljava/lang/String;Ljava/lang/String;)Lorg/json/JSONArray;").get();
+        CSVLoader = methodInstList(StarfarerSettings$SettingsAPIImpl_loadCSV).byOwner("com/fs/starfarer/loading").byDesc("(Ljava/lang/String;)Lorg/json/JSONArray;").getOwnerClass();
 
         // Methods
         TextureRepository_addTexture = methodList(TextureRepository).byDesc("(Ljava/lang/String;L" + TextureHandler.name + ";)V").get();
@@ -319,6 +328,7 @@ public class Symbols {
         Glyph_getTexHeight = methodList(Glyph).byDesc("()F").byIsCalled(FontRenderer_renderGlyphWithOutline).byIndex(0, 4).get();
         Glyph_getTexWidth = methodList(Glyph).byDesc("()F").byIsCalled(FontRenderer_renderGlyphWithOutline).byIndex(1, 4).get();
         CombatEngine_advance = methodList(CombatEngine).byName("advance").get();
+        CSVLoader_loadCSV = methodList(CSVLoader).byDesc("(Ljava/lang/String;)Lorg/json/JSONArray;").get();
 
         // Fields
         ScriptStore_objectRepository = fieldList(ScriptStore).byDesc("Lcom/fs/util/container/repo/ObjectRepository;").get();

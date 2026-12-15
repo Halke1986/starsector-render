@@ -155,6 +155,7 @@ public class Transformations {
                 entry("Glyph_getTexY", symbols.Glyph_getTexY.name),
                 entry("Glyph_getTexHeight", symbols.Glyph_getTexHeight.name),
                 entry("Glyph_getTexWidth", symbols.Glyph_getTexWidth.name),
+                entry("CSVLoader_loadCSV", symbols.CSVLoader_loadCSV.name),
 
                 // Fields
                 entry("ScriptStore_objectRepository", symbols.ScriptStore_objectRepository.name),
@@ -232,7 +233,8 @@ public class Transformations {
                 entry("com/genir/renderer/overrides/loading/FileLoader$ResourceLocation", symbols.FileLoader$ResourceLocation.name),
                 entry("com/genir/renderer/overrides/loading/HullSpecStore", symbols.HullSpecStore.name),
                 entry("com/genir/renderer/overrides/loading/WeaponSpecStore", symbols.WeaponSpecStore.name),
-                entry("com/genir/renderer/overrides/loading/ResourceLoaderState$ResourceType", symbols.ResourceLoaderState$ResourceType.name)
+                entry("com/genir/renderer/overrides/loading/ResourceLoaderState$ResourceType", symbols.ResourceLoaderState$ResourceType.name),
+                entry("com/genir/renderer/overrides/loading/CSVLoader", symbols.CSVLoader.name)
         );
 
         this.overridesDebug = Map.<String, String>ofEntries(

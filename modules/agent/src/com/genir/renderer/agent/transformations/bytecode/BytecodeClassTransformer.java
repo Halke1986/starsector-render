@@ -216,6 +216,10 @@ public class BytecodeClassTransformer implements ClassFileTransformer {
             transformer.removeMethod(symbols.StarfarerSettings_getVSYNCOffset);
             transformer.mergeClass("com/genir/renderer/overrides/StarfarerSettings");
 
+        } else if (className.equals(symbols.CSVLoader.name)) {
+            transformer.removeMethod(symbols.CSVLoader_loadCSV);
+            transformer.mergeClass("com/genir/renderer/overrides/loading/CSVLoader");
+
         } else {
             return null;
         }
