@@ -2,11 +2,12 @@ package com.genir.renderer.bridge.context;
 
 import com.genir.renderer.BufferUtil;
 import com.genir.renderer.debug.Assert;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL13;
-import org.lwjgl.opengl.GL15;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.MemoryUtil;
+import org.lwjgl.opengl.*;
 
 import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
 import java.util.Arrays;
 
 public class VertexInterceptor {
@@ -222,6 +223,72 @@ public class VertexInterceptor {
         prepareVertexPointers(vertexCount, flags);
         primaryVertexPointer.put(0, externalScratchpad, 0, vertexCount * STRIDE);
 
+        // Assertions. // TODO remove/disable after Calmer crash is resolved
+        {
+            Assert.invariant(mode == GL11.GL_QUADS);
+
+            Assert.invariant(GL11.glIsEnabled(GL11.GL_VERTEX_ARRAY));
+            Assert.invariant(GL11.glIsEnabled(GL11.GL_COLOR_ARRAY) == ((flags & COLOR_FLAG) != 0));
+            Assert.invariant(GL11.glIsEnabled(GL11.GL_TEXTURE_COORD_ARRAY) == ((flags & TEX0_FLAG) != 0));
+            Assert.invariant(GL11.glIsEnabled(GL11.GL_NORMAL_ARRAY) == ((flags & NORMAL_FLAG) != 0));
+            Assert.invariant(GL11.glGetInteger(GL13.GL_CLIENT_ACTIVE_TEXTURE) == GL13.GL_TEXTURE0);
+
+            GL13.glClientActiveTexture(GL13.GL_TEXTURE1);
+            Assert.invariant(!GL11.glIsEnabled(GL11.GL_TEXTURE_COORD_ARRAY));
+            GL13.glClientActiveTexture(GL13.GL_TEXTURE0);
+            Assert.invariant(!GL11.glIsEnabled(GL11.GL_INDEX_ARRAY));
+            Assert.invariant(!GL11.glIsEnabled(GL11.GL_EDGE_FLAG_ARRAY));
+            Assert.invariant(!GL11.glIsEnabled(GL14.GL_SECONDARY_COLOR_ARRAY));
+            Assert.invariant(!GL11.glIsEnabled(GL14.GL_FOG_COORDINATE_ARRAY));
+
+            IntBuffer result = BufferUtil.createIntBuffer(4);
+            GL20.glGetVertexAttrib(0, GL20.GL_VERTEX_ATTRIB_ARRAY_ENABLED, result);
+            Assert.invariant(result.get(0) == 0);
+
+            Assert.invariant(GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING) == 0);
+
+            long expectedPointer = MemoryUtil.getAddressSafe(primaryVertexPointer);
+
+            long vertexPointer = MemoryUtil.getAddressSafe(GL11.glGetPointer(GL11.GL_VERTEX_ARRAY_POINTER, 0));
+            Assert.invariant(vertexPointer == expectedPointer);
+            Assert.invariant(GL11.glGetInteger(GL11.GL_VERTEX_ARRAY_SIZE) == 3);
+            Assert.invariant(GL11.glGetInteger(GL11.GL_VERTEX_ARRAY_TYPE) == GL11.GL_FLOAT);
+            Assert.invariant(GL11.glGetInteger(GL11.GL_VERTEX_ARRAY_STRIDE) == STRIDE * Float.BYTES);
+            Assert.invariant(GL11.glGetInteger(GL15.GL_VERTEX_ARRAY_BUFFER_BINDING) == 0);
+
+            if ((flags & COLOR_FLAG) != 0) {
+                long colorPointer = MemoryUtil.getAddressSafe(GL11.glGetPointer(GL11.GL_COLOR_ARRAY_POINTER, 0));
+                Assert.invariant(colorPointer == expectedPointer + 3 * Float.BYTES);
+                Assert.invariant(GL11.glGetInteger(GL11.GL_COLOR_ARRAY_SIZE) == 4);
+                Assert.invariant(GL11.glGetInteger(GL11.GL_COLOR_ARRAY_TYPE) == GL11.GL_FLOAT);
+                Assert.invariant(GL11.glGetInteger(GL11.GL_COLOR_ARRAY_STRIDE) == STRIDE * Float.BYTES);
+                Assert.invariant(GL11.glGetInteger(GL15.GL_COLOR_ARRAY_BUFFER_BINDING) == 0);
+            }
+
+            if ((flags & TEX0_FLAG) != 0) {
+                long texPointer = MemoryUtil.getAddressSafe(GL11.glGetPointer(GL11.GL_TEXTURE_COORD_ARRAY_POINTER, 0));
+                Assert.invariant(texPointer == expectedPointer + 7 * Float.BYTES);
+                Assert.invariant(GL11.glGetInteger(GL11.GL_TEXTURE_COORD_ARRAY_SIZE) == 2);
+                Assert.invariant(GL11.glGetInteger(GL11.GL_TEXTURE_COORD_ARRAY_TYPE) == GL11.GL_FLOAT);
+                Assert.invariant(GL11.glGetInteger(GL11.GL_TEXTURE_COORD_ARRAY_STRIDE) == STRIDE * Float.BYTES);
+                Assert.invariant(GL11.glGetInteger(GL15.GL_TEXTURE_COORD_ARRAY_BUFFER_BINDING) == 0);
+            }
+
+            if ((flags & NORMAL_FLAG) != 0) {
+                long normalPointer = MemoryUtil.getAddressSafe(GL11.glGetPointer(GL11.GL_NORMAL_ARRAY_POINTER, 0));
+                Assert.invariant(normalPointer == expectedPointer + 13 * Float.BYTES);
+                Assert.invariant(GL11.glGetInteger(GL11.GL_NORMAL_ARRAY_TYPE) == GL11.GL_FLOAT);
+                Assert.invariant(GL11.glGetInteger(GL11.GL_NORMAL_ARRAY_STRIDE) == STRIDE * Float.BYTES);
+                Assert.invariant(GL11.glGetInteger(GL15.GL_NORMAL_ARRAY_BUFFER_BINDING) == 0);
+            }
+
+            Assert.invariant(primaryVertexPointer.capacity() == primaryVertexPointer.remaining());
+            Assert.invariant(primaryVertexPointer.capacity() >= vertexCount * STRIDE);
+
+            Assert.invariant(vertexCount >= 0);
+            Assert.invariant(vertexCount % 4 == 0);
+        }
+
         org.lwjgl.opengl.GL11.glDrawArrays(mode, 0, vertexCount);
     }
 
@@ -261,7 +328,7 @@ public class VertexInterceptor {
     }
 
     private void prepareVertexPointersGL(boolean forceReset, int requiredFlags) {
-        FloatBuffer p = primaryVertexPointer;
+        FloatBuffer p = primaryVertexPointer.duplicate();
 
         // Vertex.
         if (forceReset || (arrayFlags & VERTEX_FLAG) != (requiredFlags & VERTEX_FLAG)) {
