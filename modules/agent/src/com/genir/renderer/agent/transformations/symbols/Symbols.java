@@ -233,7 +233,8 @@ public class Symbols {
         final MethodNode ScriptStore_setClassLoader = methodList(ScriptStore).byDesc("(Ljava/lang/ClassLoader;)V").get();
         JavaSourceFinder = methodInstList(ScriptStore_setClassLoader).byOwner("com/fs/starfarer/loading").byIndex(0, 4).getOwnerClass();
         ShipHullSpec = methodList(Ship).byName("getHullSpec").byDesc("()Lcom/fs/starfarer/loading/specs").getReturnTypeClass();
-        ShutdownException = ownerClass(methodInstructionsBy(methodList(BaseGameState).byName("traverse").get(), "com/fs/starfarer", "<init>").get(0));
+        final MethodNode BaseGameState_traverse =  methodList(BaseGameState).byName("traverse").get();
+        ShutdownException = methodInstList(BaseGameState_traverse).byOwner("com/fs/starfarer").byOpcode(Opcodes.INVOKESPECIAL).getOwnerClass();
         StarfarerSettings$SettingsAPIImpl = readClassNode(StarfarerSettings.innerClasses.stream().filter((innerClassNode) -> innerClassNode.access == 0).findFirst().get().name);
         InputList = argumentTypeClass(methodList(CombatEngine).byName("advance").get(), 1);
 
@@ -243,7 +244,6 @@ public class Symbols {
         FontRepository_defineFont = methodList(FontRepository).byDesc("(Ljava/lang/String;Ljava/lang/String;)V").get();
         StarfarerSettings_getFloatValue = methodList(StarfarerSettings).byDesc("(Ljava/lang/String;)F").byInstructionOwner("java/util/Map").get();
         StarfarerSettings_getBooleanValue = methodList(StarfarerSettings).byDesc("(Ljava/lang/String;)Z").byInstructionOwner("java/util/Map").get();
-        final MethodNode BaseGameState_traverse = methodList(BaseGameState).byName("traverse").get();
         final MethodNode CombatState_traverse = methodList(CombatState).byName("traverse").get();
         StarfarerSettings_getVSYNCOffset = optionalMethod(
                 GameVersionEnum.v0_98_5a, // Since Starsector 0.98.5a
@@ -430,31 +430,6 @@ public class Symbols {
 
     private ClassNode returnTypeClass(MethodNode method) {
         return readClassNode(Type.getReturnType(method.desc).getInternalName());
-    }
-
-    private List<MethodInsnNode> methodInstructionsByOwner(MethodNode methodNode, String ownerPrefix) {
-        return methodInstructionsBy(methodNode, ownerPrefix, null);
-    }
-
-    private List<MethodInsnNode> methodInstructionsBy(MethodNode methodNode, String ownerPrefix, String name) {
-        List<MethodInsnNode> inst = new ArrayList<>();
-        for (AbstractInsnNode ins : methodNode.instructions) {
-            if (!(ins instanceof MethodInsnNode methodIns)) {
-                continue;
-            }
-
-            if (ownerPrefix != null && !methodIns.owner.startsWith(ownerPrefix)) {
-                continue;
-            }
-
-            if (name != null && !methodIns.name.equals(name)) {
-                continue;
-            }
-
-            inst.add(methodIns);
-        }
-
-        return inst;
     }
 
     private ClassNode ownerClass(MethodInsnNode inst) {
