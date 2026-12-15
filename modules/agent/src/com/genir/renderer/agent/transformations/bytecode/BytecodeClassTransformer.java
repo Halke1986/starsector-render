@@ -125,6 +125,7 @@ public class BytecodeClassTransformer implements ClassFileTransformer {
         } else if (className.equals("com/fs/starfarer/loading/SpecStore")) {
             transformer.renameMethod(symbols.SpecStore_init, "init_vanilla");
             transformer.renameMethod(symbols.SpecStore_loadingSoundSets, "loadingSoundSets_vanilla");
+            transformer.renameMethod(symbols.SpecStore_normalizeQuotationMarks, "SpecStore_normalizeQuotationMarks");
             transformer.mergeClass("com/genir/renderer/overrides/loading/SpecStore");
 
         } else if (className.equals("com/fs/starfarer/loading/ResourceLoaderState")) {

@@ -45,4 +45,40 @@ public class SpecStore {
         // This method is called by vanilla init method.
         // Assume the sound loading was called earlier by overriden SpecStore_init.
     }
+
+    /**
+     * REPLACED METHOD
+     * <p>
+     * Performance optimization.
+     */
+    public static String SpecStore_normalizeQuotationMarks(String str) {
+        if (str == null || str.isEmpty()) {
+            return str;
+        }
+
+        char[] chars = new char[str.length()];
+
+        str.getChars(0, str.length(), chars, 0);
+
+        boolean replaced = false;
+        for (int i = 0; i < str.length(); i++) {
+            switch (chars[i]) {
+                case '“', '”':
+                    chars[i] = '"';
+                    replaced = true;
+                    break;
+
+                case '‘', '’', '�':
+                    chars[i] = '\'';
+                    replaced = true;
+                    break;
+            }
+        }
+
+        if (!replaced) {
+            return str;
+        }
+
+        return new String(chars, 0, str.length());
+    }
 }

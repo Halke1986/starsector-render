@@ -69,6 +69,7 @@ public class Symbols {
     public final MethodNode ScriptStore_queueScript;
     public final MethodNode SpecStore_init;
     public final MethodNode SpecStore_loadingSoundSets;
+    public final MethodNode SpecStore_normalizeQuotationMarks;
     public final MethodNode FileLoader_getInstance;
     public final MethodNode FileLoader_getResourceList;
     public final MethodNode FileLoader_loadInputStreams;
@@ -265,6 +266,7 @@ public class Symbols {
         SpecStore_init = methodList(SpecStore).byDesc("(Lcom/fs/starfarer/loading/ResourceLoaderState;)V").byInstructionOwner("com/fs/starfarer/campaign/rules/Rules").get();
         final ClassNode SoundSpec = fieldList(Missile).byName("explosionSound").getTypeClass();
         SpecStore_loadingSoundSets = methodList(SpecStore).byInstructionOwner(SoundSpec.name).get();
+        SpecStore_normalizeQuotationMarks = methodList(SpecStore).byDesc("(Ljava/lang/String;)Ljava/lang/String;").get();
         FileLoader_getInstance = methodList(FileLoader).byDesc("()Lcom/fs/util").get();
         FileLoader_getResourceList = methodList(FileLoader).bySignature("()Ljava/util/List<Lcom/fs/util").get();
         FileLoader_loadInputStreams = methodList(FileLoader).bySignature("(Ljava/lang/String;)Ljava/util/List<Lcom/fs/util/container/Pair<Lcom/fs/util").get();

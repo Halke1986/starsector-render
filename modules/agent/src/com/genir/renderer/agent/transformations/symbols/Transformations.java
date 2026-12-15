@@ -97,6 +97,7 @@ public class Transformations {
                 entry("ScriptStore_queueScript", symbols.ScriptStore_queueScript.name),
                 entry("SpecStore_init", symbols.SpecStore_init.name),
                 entry("SpecStore_loadingSoundSets", symbols.SpecStore_loadingSoundSets.name),
+                entry("SpecStore_normalizeQuotationMarks", symbols.SpecStore_normalizeQuotationMarks.name),
                 entry("FileLoader_getInstance", symbols.FileLoader_getInstance.name),
                 entry("FileLoader_getResourceList", symbols.FileLoader_getResourceList.name),
                 entry("FileLoader_loadInputStreams", symbols.FileLoader_loadInputStreams.name),
