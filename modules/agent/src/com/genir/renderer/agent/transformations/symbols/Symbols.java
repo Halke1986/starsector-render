@@ -191,25 +191,27 @@ public class Symbols {
 
         // Classes
         TextureHandler = fieldList(Sprite).byName("texture").getTypeClass();
-        TextureRepository = ownerClass(methodInstructionsByOwner(methodList(GlLauncher).byName("cleanup").get(), "com/fs/graphics").get(0));
+        final MethodNode GlLauncher_cleanup = methodList(GlLauncher).byName("cleanup").get();
+        TextureRepository = methodInstList(GlLauncher_cleanup).getOwnerClass();
         Fps = fieldList(BaseGameState).byName("fps").getTypeClass();
         FloatingTextManager = methodList(CombatEngine).byName("getFloatingTextManager").getReturnTypeClass();
-        FontRepository = ownerClass(methodInstructionsByOwner(methodList(Version).byName("<init>").get(), null).get(1));
+        final MethodNode Version_init = methodList(Version).byName("<init>").get();
+        FontRepository = methodInstList(Version_init).byOwner("com/fs/graphics").byOpcode(Opcodes.INVOKESTATIC).getOwnerClass();
         FontRenderer = fieldList(Fps).byDesc("Lcom/fs/graphics").getTypeClass();
         Font = fieldList(FontRepository).byDesc("Ljava/util/HashMap;").getGenericParametersClass(1);
         Glyph = methodList(Font).byDesc("(I)Lcom/fs/graphics").getReturnTypeClass();
         Kerning = methodList(Font).byDesc("(II)").getReturnTypeClass();
-        SoundStore = ownerClass(methodInstructionsByOwner(methodList(Sound).byName("<init>").byDesc("(Ljava/lang/String;)").get(), "sound").get(0));
+        final MethodNode Sound_init = methodList(Sound).byName("<init>").byDesc("(Ljava/lang/String;)").get();
+        SoundStore = methodInstList(Sound_init).byOwner("sound").byOpcode(Opcodes.INVOKESTATIC).byIndex(ANY, 2).getOwnerClass();
         final MethodNode SoundStore_loadOggSoundtrack = methodList(SoundStore).byDesc("(Ljava/lang/String;Ljava/io/InputStream;)").byIndex(2, 3).get();
         SoundTrack = returnTypeClass(SoundStore_loadOggSoundtrack);
-        OggLoader = ownerClass(methodInstructionsByOwner(SoundStore_loadOggSoundtrack, "sound").get(1));
+        OggLoader = methodInstList(SoundStore_loadOggSoundtrack).byOwner("sound").byDesc("()V").byIndex(1, 2).getOwnerClass();
         SoundBuffer = methodList(OggLoader).byDesc("(Ljava/io/InputStream;)").byIsObfuscated().getReturnTypeClass();
         final MethodNode ResourceLoaderState_init = methodList(ResourceLoaderState).byName("init").get();
-        final List<MethodInsnNode> rendereresList = methodInstructionsByOwner(ResourceLoaderState_init, "com/fs/starfarer/renderers");
-        AtmosphereRenderer = ownerClass(rendereresList.get(0));
-        ShipArrowRenderer = ownerClass(rendereresList.get(1));
-        ScreenshotUtil = ownerClass(methodInstructionsByOwner(ResourceLoaderState_init, "com/fs/starfarer/util").get(0));
-        ImpactSound = ownerClass(methodInstructionsByOwner(ResourceLoaderState_init, "com/fs/starfarer/combat/entities/ship").get(0));
+        AtmosphereRenderer = methodInstList(ResourceLoaderState_init).byOwner("com/fs/starfarer/renderers").byIndex(0, 2).getOwnerClass();
+        ShipArrowRenderer = methodInstList(ResourceLoaderState_init).byOwner("com/fs/starfarer/renderers").byIndex(1, 2).getOwnerClass();
+        ScreenshotUtil = methodInstList(ResourceLoaderState_init).byOwner("com/fs/starfarer/util").getOwnerClass();
+        ImpactSound = methodInstList(ResourceLoaderState_init).byOwner("com/fs/starfarer/combat/entities/ship").getOwnerClass();
         ResourceLoaderState$ResourceType = argumentTypeClass(methodList(ResourceLoaderState).byName("queueResource").get(), 0);
         final ClassNode Rule = methodList(Rules).byDesc("(Ljava/lang/String;Ljava/lang/String;Lcom/fs/starfarer/api/campaign/InteractionDialogAPI;Ljava/util/Map;)Lcom/fs/starfarer/campaign/rules").getReturnTypeClass();
         Expression = getGenericParametersClass(Type.getReturnType(methodList(Rule).byName("getConditions").get().signature), 0);
@@ -219,13 +221,17 @@ public class Symbols {
         DeploymentManager$ReinforcementType = fieldList(DeploymentManager).bySignature("Ljava/util/List<Lcom/fs/starfarer/combat/ai/admiral").byIndex(ANY, 2).getGenericParametersClass(0);
         Bounds = fieldList(Ship).byName("visualBounds").getTypeClass();
         BoundsSegment = fieldList(Bounds).bySignature("Ljava/util/List<Lcom/fs/starfarer/combat").byIndex(ANY, 2).getGenericParametersClass(0);
-        FileLoader = ownerClass(methodInstructionsByOwner(methodList(GlLauncher).byName("loadSound").get(), "com/fs/util").get(0));
+        final MethodNode GlLauncher_loadSound = methodList(GlLauncher).byName("loadSound").get();
+        FileLoader = methodInstList(GlLauncher_loadSound).byOwner("com/fs/util").byOpcode(Opcodes.INVOKESTATIC).getOwnerClass();
         FileLoader$ResourceLocation = fieldList(FileLoader).bySignature("Ljava/util/List<Lcom/fs/util").getGenericParametersClass(0);
         FileLoader$ResourceType = fieldList(FileLoader$ResourceLocation).byDesc("Lcom/fs/util").getTypeClass();
-        HullSpecStore = ownerClass(methodInstructionsByOwner(methodList(HullVariantSpec).byName("createEmptyVariant").get(), "com/fs/starfarer/loading").get(0));
-        WeaponSpecStore = ownerClass(methodInstructionsByOwner(methodList(Missile).byName("setWeaponSpec").get(), "com/fs/starfarer/loading").get(0));
+        final MethodNode HullVariantSpec_createEmptyVariant = methodList(HullVariantSpec).byName("createEmptyVariant").get();
+        HullSpecStore = methodInstList(HullVariantSpec_createEmptyVariant).byOwner("com/fs/starfarer/loading").byOpcode(Opcodes.INVOKESTATIC).getOwnerClass();
+        final MethodNode Missile_setWeaponSpec = methodList(Missile).byName("setWeaponSpec").get();
+        WeaponSpecStore = methodInstList(Missile_setWeaponSpec).byOwner("com/fs/starfarer/loading").getOwnerClass();
         SecureClassLoader = fieldList(ScriptStore).byDesc("Lcom/fs/starfarer/loading/scripts").getTypeClass();
-        JavaSourceFinder = ownerClass(methodInstructionsByOwner(methodList(ScriptStore).byDesc("(Ljava/lang/ClassLoader;)V").get(), "com/fs/starfarer/loading").get(0));
+        final MethodNode ScriptStore_setClassLoader = methodList(ScriptStore).byDesc("(Ljava/lang/ClassLoader;)V").get();
+        JavaSourceFinder = methodInstList(ScriptStore_setClassLoader).byOwner("com/fs/starfarer/loading").byIndex(0, 4).getOwnerClass();
         ShipHullSpec = methodList(Ship).byName("getHullSpec").byDesc("()Lcom/fs/starfarer/loading/specs").getReturnTypeClass();
         ShutdownException = ownerClass(methodInstructionsBy(methodList(BaseGameState).byName("traverse").get(), "com/fs/starfarer", "<init>").get(0));
         StarfarerSettings$SettingsAPIImpl = readClassNode(StarfarerSettings.innerClasses.stream().filter((innerClassNode) -> innerClassNode.access == 0).findFirst().get().name);
@@ -396,6 +402,10 @@ public class Symbols {
 
     private FieldList fieldList(ClassNode classNode) {
         return new FieldList(classNode);
+    }
+
+    private MethodInstList methodInstList(MethodNode methodNode) {
+        return new MethodInstList(methodNode);
     }
 
     private MethodNode optionalMethod(GameVersionEnum sinceVersion, Supplier<MethodNode> supplier) {
