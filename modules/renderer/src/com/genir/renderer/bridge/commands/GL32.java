@@ -4,6 +4,7 @@ import com.genir.renderer.bridge.context.Context;
 import com.genir.renderer.bridge.context.ContextManager;
 import com.genir.renderer.bridge.interfaces.GLCommand;
 import com.genir.renderer.bridge.interfaces.GLGetter;
+import com.genir.renderer.debug.Assert;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -37,10 +38,15 @@ public class GL32 {
         record glFenceSync(CompletableFuture<org.lwjgl.opengl.GLSync> future, int condition, int flags) implements GLCommand {
             @Override
             public void run(Context context, float[] args, int argsOffset) {
+                Assert.invariant(context.isCurrent());
+
                 future.complete(org.lwjgl.opengl.GL32.glFenceSync(condition, flags));
                 context.updateAuxOnly();
             }
         }
+
+        Assert.invariant(condition == org.lwjgl.opengl.GL32.GL_SYNC_GPU_COMMANDS_COMPLETE);
+        Assert.invariant(flags == 0);
 
         final CompletableFuture<org.lwjgl.opengl.GLSync> future = new CompletableFuture<>();
         final Context context = ContextManager.getThreadContext();

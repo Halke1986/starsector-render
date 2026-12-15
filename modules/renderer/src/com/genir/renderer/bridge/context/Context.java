@@ -79,10 +79,10 @@ public class Context {
     public final TextureManager textureManager;
 
     public void updateClientAuxOnly() {
-         if (!isMain) {
-             updateClient();
-         }
-     }
+        if (!isMain) {
+            updateClient();
+        }
+    }
 
     public void updateClient() {
         // Runs on client thread.
@@ -126,6 +126,22 @@ public class Context {
                 org.lwjgl.opengl.Display.makeCurrent();
             } else {
                 sharedDrawable.makeCurrent();
+            }
+        } catch (LWJGLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public boolean isCurrent() {
+        // Runs on rendering thread.
+
+        Assert.invariant(!isDestroyed);
+
+        try {
+            if (isMain) {
+                return org.lwjgl.opengl.Display.isCurrent();
+            } else {
+                return sharedDrawable.isCurrent();
             }
         } catch (LWJGLException e) {
             throw new RuntimeException(e);
